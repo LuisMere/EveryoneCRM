@@ -1,0 +1,30 @@
+# Design System: CRM Ligero
+
+## Filosofía
+Un diseño "amigable pero capaz". La interfaz actúa como un asistente personal, no como una herramienta técnica pesada. La prioridad es la legibilidad y la acción rápida.
+
+## Paleta de colores
+- **Base (Modo Claro):** #F3F4F6 (Gris azulado muy suave)
+- **Base (Modo Oscuro):** #111827 (Gris carbón profundo)
+- **Contenedores:** #FFFFFF (Claro) / #1F2937 (Oscuro)
+- **Principal (Acción):** #6366F1 (Índigo vivo)
+- **Acento (Urgente/Estados):** #EC4899 (Rosa/Fucsia para contraste)
+- **Texto:** Alto contraste (Claro: #111827 / Oscuro: #F9FAFB)
+
+## Estructura y Adaptabilidad
+- **Desktop:** Dashboard tipo "Centro de Mando" con tableros Kanban y detalle informativo.
+- **Mobile:** Vista simplificada tipo "App". Se priorizan acciones sobre visualización de datos densos.
+- **Jerarquía:** El Tablero Kanban es la vista principal para la gestión de clientes.
+
+## Componentes y Estilo
+- **Tarjetas:** Borde redondeado (16px), sombras sutiles (0 4px 6px -1px rgba(0, 0, 0, 0.1)).
+- **Glassmorphism:** Reservado exclusivamente para componentes flotantes (modales, tooltips) para mantener la limpieza visual.
+- **Avatares:** Desactivados en listas; el espacio se optimiza para mostrar el estado del negocio o la última actividad relevante.
+
+## Accesibilidad
+- Modo claro diseñado con WCAG AAA (alto contraste).
+- Modo oscuro disponible y persistente según preferencia del usuario.
+- Tipografía Inter con escalado legible tanto en desktop como en dispositivos móviles.
+
+## Animaciones
+- Limitadas a transiciones de estado: elevación en hover, transiciones de entrada suaves (fade-in, scale-in). Nada de rebotes innecesarios.

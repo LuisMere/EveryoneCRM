@@ -1,0 +1,68 @@
+"use server";
+
+import { isAuthSessionMissingError, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { buildDemoData } from "./seed-data";
+
+async function getOrCreateUser(supabase: SupabaseClient): Promise<User | null> {
+  const { data: current, error: currentError } = await supabase.auth.getUser();
+  if (current.user) return current.user;
+  // Only "no session" may create a user. On a network failure the session could still be valid.
+  const hasNoSession =
+    isAuthSessionMissingError(currentError) ||
+    currentError?.code === "session_not_found" ||
+    currentError?.code === "user_not_found";
+  if (!hasNoSession) {
+    console.error("startDemo: could not read session", currentError?.code);
+    return null;
+  }
+
+  const { data, error } = await supabase.auth.signInAnonymously();
+  if (error) console.error("startDemo: sign-in failed", error.code);
+  return data.user;
+}
+
+/** Safe to retry: ids are stable and rows that already exist are skipped. */
+async function seedDemoData(supabase: SupabaseClient, user: User): Promise<boolean> {
+  if (user.user_metadata.demo_seeded) return true;
+
+  const demo = buildDemoData(user.id, new Date());
+  const demoIds = new Set(demo.contacts.map(({ id }) => id));
+
+  const { data: existing, error: readError } = await supabase.from("contacts").select("id");
+  if (readError) {
+    console.error("startDemo: could not read contacts", readError.code);
+    return false;
+  }
+  // The user already has contacts of their own: do not mix in fictional ones.
+  if (existing.some(({ id }) => !demoIds.has(id))) return true;
+
+  // Contacts go first because the other tables reference them.
+  for (const table of ["contacts", "deals", "activities", "tasks"] as const) {
+    const rows: Record<string, unknown>[] = demo[table];
+    const { error } = await supabase.from(table).upsert(rows, { ignoreDuplicates: true });
+    if (error) {
+      console.error(`startDemo: could not seed ${table}`, error.code);
+      return false;
+    }
+  }
+
+  // Remembers that seeding finished, so deleted demo contacts do not come back.
+  const { error } = await supabase.auth.updateUser({ data: { demo_seeded: true } });
+  if (error) console.error("startDemo: could not mark the demo as seeded", error.code);
+  return true;
+}
+
+export async function startDemo(): Promise<{ error: string }> {
+  const supabase = await createClient();
+
+  const user = await getOrCreateUser(supabase);
+  if (!user) return { error: "No se pudo iniciar la demo. Revisa tu conexión e inténtalo de nuevo." };
+
+  if (!(await seedDemoData(supabase, user))) {
+    return { error: "No se pudieron preparar los datos de ejemplo. Inténtalo de nuevo." };
+  }
+
+  redirect("/contacts");
+}
