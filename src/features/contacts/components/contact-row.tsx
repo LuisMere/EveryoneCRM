@@ -25,7 +25,7 @@ export function ContactRow({ contact, onEdit, onDelete }: Props) {
           </a>
         )}
         {email && (
-          <a href={`mailto:${encodeURIComponent(email)}`} className={linkClass}>
+          <a href={`mailto:${encodeURIComponent(email).replace("%40", "@")}`} className={linkClass}>
             {email}
           </a>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { filterContacts } from "../search";
@@ -26,9 +27,13 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
     setDialog(next);
   }
 
-  function finish(message: string) {
-    setDialog(null);
-    setStatus(message);
+  function finish(message: string, triggerIsGone: boolean) {
+    // The page cannot receive focus until the dialog has closed.
+    flushSync(() => {
+      setDialog(null);
+      setStatus(message);
+    });
+    if (triggerIsGone) headingRef.current?.focus();
   }
 
   function clearSearch() {
@@ -115,18 +120,19 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
         <ContactFormDialog
           contact={dialog.type === "edit" ? dialog.contact : undefined}
           onClose={() => setDialog(null)}
-          onSaved={() => finish(dialog.type === "edit" ? "Cambios guardados." : "Contacto guardado.")}
+          onSaved={() =>
+            finish(
+              dialog.type === "edit" ? "Cambios guardados." : "Contacto guardado.",
+              contacts.length === 0,
+            )
+          }
         />
       )}
       {dialog?.type === "delete" && (
         <DeleteContactDialog
           contact={dialog.contact}
           onClose={() => setDialog(null)}
-          onDeleted={() => {
-            finish("Contacto eliminado.");
-            // The button that opened the dialog is gone, so focus needs a new place.
-            setTimeout(() => headingRef.current?.focus());
-          }}
+          onDeleted={() => finish("Contacto eliminado.", true)}
         />
       )}
     </>

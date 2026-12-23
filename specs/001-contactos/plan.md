@@ -41,7 +41,7 @@ Navegador
 **Cubre:** seguridad, RF-10 (cascada) y la regla de mismo dueño.
 
 - Mantener la migración inicial ya aplicada.
-- Crear `supabase/migrations/20261223000000_contact_ownership.sql`:
+- Crear `supabase/migrations/20261223163708_contact_ownership.sql`:
   - `unique (id, owner_id)` en `contacts` para permitir FK compuestas.
   - Reemplazar las FK simples `contact_id` de `deals`, `activities` y `tasks` por FK compuestas `(contact_id, owner_id) → contacts(id, owner_id) ON DELETE CASCADE`, garantizando que un registro solo apunte a un contacto del mismo dueño.
   - Rehacer políticas RLS de las 4 tablas con `USING (owner_id = auth.uid())` y `WITH CHECK (owner_id = auth.uid())` explícitos para `select`, `insert`, `update`, `delete`.
@@ -120,7 +120,7 @@ Pantallas/rutas:
 | Lógica con tests | C, F | tests Vitest | `npm test` |
 
 ## 6. Prerrequisitos externos y riesgos
-- Aplicar `20261223000000_contact_ownership.sql` en el proyecto Supabase antes de probar.
+- Aplicar `20261223163708_contact_ownership.sql` en el proyecto Supabase antes de probar.
 - Sesiones anónimas ya activadas; CAPTCHA del acceso público, si se activa en Supabase, requiere pasar token a `signInAnonymously` (no bloquea el desarrollo local; se documentará).
 - La migración inicial ya está aplicada; no se edita, se corrige con una nueva.
 - `opencode.json` mantiene placeholder de `project_ref`; no afecta a la app, solo a MCP.

@@ -1,5 +1,5 @@
 ## Estado actual
-Plan 001 aprobado. Avance en `specs/001-contactos/tasks.md`: T1–T4 y T6 hechas; T5 y T7 escritas, sin probar con datos reales.
+Spec 001 (contactos y base) terminada y verificada con Supabase real. Detalle en `specs/001-contactos/tasks.md`.
 
 ## Decisiones
 - Next.js 16 (App Router) + Supabase SSR.
@@ -16,6 +16,6 @@ Plan 001 aprobado. Avance en `specs/001-contactos/tasks.md`: T1–T4 y T6 hechas
   `New-Item -ItemType Directory -Force .claude; New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)`
 
 ## Pendiente
-1. Aplicar `20261223000000_contact_ownership.sql` en Supabase (requiere aprobación). Sin ella, `authenticated` no tiene permisos en las tablas.
+1. Escribir y aprobar la spec 002 (tablero Kanban).
 2. CAPTCHA desactivado en Supabase durante el desarrollo (2026-12-23). Integrarlo y reactivarlo antes de publicar.
-3. Probar T5 y T7 con datos reales y cerrar T9.
+3. La migración inicial se aplicó a mano y no consta en el historial de Supabase; tenerlo en cuenta antes de usar `supabase db push`.
