@@ -35,16 +35,16 @@ export function Dialog({ title, locked = false, onClose, children }: DialogProps
         // Browsers can force a close. Ignore the event if the dialog has been reopened.
         if (!ref.current?.open) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent text-ink backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent text-ink backdrop:bg-[#1e1b4b]/50 backdrop:backdrop-blur-sm"
     >
       <MotionConfig reducedMotion="user">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="rounded-card border border-line bg-surface/95 p-5 shadow-card backdrop-blur-xl sm:p-7"
+          className="rounded-panel border border-white/30 bg-surface/90 p-5 shadow-2xl sm:p-7"
         >
-          <h2 id={titleId} className="text-xl font-semibold">
+          <h2 id={titleId} className="text-2xl font-bold tracking-tight">
             {title}
           </h2>
           {children}

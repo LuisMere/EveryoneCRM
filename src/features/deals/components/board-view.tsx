@@ -4,7 +4,9 @@ import Link from "next/link";
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button, buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
+import { Toast, type Notice } from "@/components/ui/toast";
 import { moveDeal as saveMove } from "../actions";
 import { moveDeal } from "../board";
 import { stageLabel, type DealStage } from "../stages";
@@ -14,10 +16,10 @@ import { moveButtonId } from "./deal-card";
 import { DealFormDialog } from "./deal-form-dialog";
 import { DeleteDealDialog } from "./delete-deal-dialog";
 import { MoveDealDialog } from "./move-deal-dialog";
+import { PipelineSummary } from "./pipeline-summary";
 import { StagePicker } from "./stage-picker";
 
 type OpenDialog = { type: "create" } | { type: "edit" | "move" | "delete"; deal: Deal } | null;
-type Notice = { kind: "success" | "error"; text: string } | null;
 
 export function BoardView({ deals, contacts }: { deals: Deal[]; contacts: DealContact[] }) {
   // Shows a move at once. If saving fails, React goes back to `deals`.
@@ -87,29 +89,23 @@ export function BoardView({ deals, contacts }: { deals: Deal[]; contacts: DealCo
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-3xl font-bold tracking-tight focus-visible:outline-none"
+          className="text-4xl font-bold tracking-tight focus-visible:outline-none"
         >
           Tablero
         </h1>
         {deals.length > 0 && (
           <Button className="w-full sm:w-auto" onClick={() => open({ type: "create" })}>
+            <Icon name="plus" />
             Nueva oportunidad
           </Button>
         )}
       </div>
 
-      {/* Keeps its height so the board does not jump when a message appears. */}
-      <div className="my-3 min-h-6 font-medium">
-        <p role="status" className="text-link">
-          {notice?.kind === "success" && notice.text}
-        </p>
-        <p role="alert" className="text-urgent">
-          {notice?.kind === "error" && notice.text}
-        </p>
-      </div>
+      <Toast notice={notice} onClose={() => setNotice(null)} />
 
       {!canCreate && (
         <Message
+          icon="contacts"
           title="Primero agrega un contacto"
           text="Cada oportunidad es una venta posible con un cliente. Guarda a tu primer cliente y vuelve al tablero."
         >
@@ -121,6 +117,7 @@ export function BoardView({ deals, contacts }: { deals: Deal[]; contacts: DealCo
 
       {canCreate && deals.length === 0 && (
         <Message
+          icon="board"
           title="Aún no tienes oportunidades"
           text="Agrega una venta que quieras cerrar y muévela de etapa a medida que avanza."
         >
@@ -130,7 +127,11 @@ export function BoardView({ deals, contacts }: { deals: Deal[]; contacts: DealCo
 
       {deals.length > 0 && (
         <>
-          <StagePicker deals={shownDeals} value={mobileStage} onChange={setMobileStage} />
+          <div className="mt-5">
+            <PipelineSummary deals={shownDeals}>
+              <StagePicker deals={shownDeals} value={mobileStage} onChange={setMobileStage} />
+            </PipelineSummary>
+          </div>
           <BoardColumns
             deals={shownDeals}
             mobileStage={mobileStage}

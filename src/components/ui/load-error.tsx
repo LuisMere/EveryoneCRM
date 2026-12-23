@@ -15,6 +15,7 @@ export function LoadError({ title, error, retry }: LoadErrorProps) {
   return (
     <div role="alert">
       <Message
+        icon="lost"
         title={title}
         text="Tus datos siguen guardados. Revisa tu conexión y vuelve a cargar la página."
       >

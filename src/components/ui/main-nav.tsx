@@ -2,30 +2,55 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon } from "./icon";
+import { ThemeToggle } from "./theme-toggle";
 
 const sections = [
-  { href: "/board", label: "Tablero" },
-  { href: "/contacts", label: "Contactos" },
+  { href: "/board", label: "Tablero", icon: "board" },
+  { href: "/contacts", label: "Contactos", icon: "contacts" },
 ] as const;
 
+const itemClass =
+  "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-[18px] text-xs font-medium transition-colors duration-150 md:min-h-16";
+
+/** A side bar on large screens and a floating bottom bar on small ones. */
 export function MainNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Secciones">
-      <ul className="flex gap-1">
-        {sections.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={pathname === href ? "page" : undefined}
-              className="flex min-h-11 items-center rounded-xl px-4 font-medium transition-colors duration-150 hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-link aria-[current=page]:shadow-card"
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <header className="on-panel bg-panel fixed inset-x-4 bottom-3 z-20 rounded-panel p-1.5 text-white shadow-xl md:sticky md:inset-x-auto md:top-8 md:bottom-auto md:flex md:h-[calc(100dvh-4rem)] md:w-[5.25rem] md:shrink-0 md:flex-col md:shadow-none">
+      <Link
+        href="/"
+        aria-label="CRM ligero, inicio"
+        className="hidden h-16 items-center justify-center rounded-[18px] md:flex"
+      >
+        <span aria-hidden="true" className="flex items-end gap-1">
+          <span className="h-4 w-1.5 rounded-full bg-white/60" />
+          <span className="h-7 w-1.5 rounded-full bg-white" />
+          <span className="h-5 w-1.5 rounded-full bg-[#f472b6]" />
+        </span>
+      </Link>
+      <div className="flex gap-1.5 md:mt-4 md:flex-1 md:flex-col">
+        <nav aria-label="Secciones" className="flex-[2] md:flex-none">
+          <ul className="flex gap-1.5 md:flex-col">
+            {sections.map(({ href, label, icon }) => (
+              <li key={href} className="flex-1">
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className={`${itemClass} hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-[#3730a3]`}
+                >
+                  <Icon name={icon} className="size-6" />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex-1 md:mt-auto md:flex-none">
+          <ThemeToggle label="Tema" className={`${itemClass} hover:bg-white/15`} />
+        </div>
+      </div>
+    </header>
   );
 }

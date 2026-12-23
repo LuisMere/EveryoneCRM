@@ -12,6 +12,8 @@ Spec 002 (tablero) terminada y verificada con Supabase real. Detalle en `specs/0
 - Los botones usan índigos más oscuros que #6366F1, porque el texto blanco sobre ese color no llega a contraste AA.
 - Mover oportunidades pasa por la función SQL `move_deal` (todo o nada). `board.ts` sigue la misma regla de orden: si cambia una, cambia la otra.
 - Montos solo en dólares. Se validan en la app y en la base (nunca negativos).
+- Diseño rehecho (2026-12-23) a partir de las dos imágenes de `docs/design/`: marco lavanda, barra lateral índigo (abajo en el celular), resumen con monto por etapa, tarjeta rosa de ganado e iconos por etapa. Sin fotos ni avatares, como pide `design.md`; cada contacto muestra las etapas de sus oportunidades.
+- Los colores nuevos son variables en `globals.css`; `bg-panel` y `bg-pink-panel` son los dos fondos con degradado.
 
 ## Herramientas
 - Claude Code lee `.mcp.json`; opencode lee `opencode.json`. Si cambias un MCP, cambia ambos.

@@ -141,8 +141,8 @@ export function BoardColumns({ deals, mobileStage, onMoved, onEdit, onMove }: Bo
       }}
     >
       {/* relative: keeps the hidden screen reader texts from widening the page. */}
-      <div className="md:relative md:-mx-6 md:overflow-x-auto md:px-6 md:pb-4">
-        <div className="md:grid md:grid-cols-[repeat(6,minmax(12rem,1fr))] md:gap-3">
+      <div className="mt-10 md:relative md:mt-4 md:overflow-x-auto md:pt-9 md:pb-4">
+        <div className="md:grid md:grid-cols-[repeat(6,minmax(10.75rem,1fr))] md:gap-2">
           {stages.map(({ id, label }) => (
             <StageColumn
               key={id}

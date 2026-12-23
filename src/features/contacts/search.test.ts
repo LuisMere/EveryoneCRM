@@ -3,7 +3,7 @@ import { filterContacts } from "./search";
 import type { Contact } from "./types";
 
 function contact(id: string, name: string, company: string | null): Contact {
-  return { id, name, company, email: "oculto@example.com", phone: null, notes: null };
+  return { id, name, company, email: "oculto@example.com", phone: null, notes: null, stages: [] };
 }
 
 const contacts = [

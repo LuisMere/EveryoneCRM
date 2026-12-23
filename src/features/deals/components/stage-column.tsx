@@ -2,10 +2,17 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { Icon } from "@/components/ui/icon";
 import { formatAmount, sumAmounts } from "../amount";
 import type { DealStage } from "../stages";
 import type { Deal } from "../types";
 import { DealCard } from "./deal-card";
+
+function badgeClass(stage: DealStage): string {
+  if (stage === "won") return "bg-pink-panel text-pink-ink";
+  if (stage === "lost") return "bg-ink-muted text-surface";
+  return "bg-panel text-white";
+}
 
 type StageColumnProps = {
   stage: DealStage;
@@ -34,24 +41,31 @@ export function StageColumn({
     <section
       ref={setNodeRef}
       aria-labelledby={headingId}
-      className={`min-w-0 flex-col rounded-[20px] p-2 transition-colors duration-150 md:flex md:min-h-96 ${visibleOnMobile ? "flex" : "hidden"} ${isOver ? "bg-line" : "bg-well"}`}
+      className={`relative min-w-0 flex-col rounded-[22px] p-2 pt-9 transition-colors duration-150 md:flex md:min-h-80 md:p-1.5 md:pt-9 ${visibleOnMobile ? "flex" : "hidden"} ${isOver ? "bg-line" : "bg-well"}`}
     >
-      <div className="px-2 pt-2 pb-3">
-        <h2 id={headingId} className="flex items-baseline justify-between gap-2 font-semibold">
+      <div className="px-2 pb-3 text-center">
+        <span
+          className={`absolute -top-6 left-1/2 grid size-13 -translate-x-1/2 place-items-center rounded-[18px] shadow-card ${badgeClass(stage)}`}
+        >
+          <Icon name={stage} className="size-6" />
+        </span>
+        <h2 id={headingId} className="text-lg font-semibold">
           {label}
-          <span className="font-medium text-ink-muted tabular-nums">
+          <span className="absolute -top-8 left-1/2 ml-3.5 grid h-6 min-w-6 place-items-center rounded-full border border-line bg-surface px-1.5 text-xs font-bold tabular-nums">
             {deals.length}
-            <span className="sr-only"> {deals.length === 1 ? "oportunidad" : "oportunidades"}</span>
           </span>
+          <span className="sr-only"> {deals.length === 1 ? "oportunidad" : "oportunidades"}</span>
         </h2>
         <p className="text-sm text-ink-muted tabular-nums">{formatAmount(sumAmounts(deals))}</p>
       </div>
 
       <SortableContext items={deals.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
         {deals.length === 0 ? (
-          <p className="px-2 pb-4 text-sm text-ink-muted">Sin oportunidades en esta etapa.</p>
+          <p className="mx-1 mb-2 rounded-card border border-dashed border-field-line px-3 py-6 text-center text-sm text-ink-muted">
+            Sin oportunidades
+          </p>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="space-y-2">
             {deals.map((deal) => (
               <DealCard
                 key={deal.id}

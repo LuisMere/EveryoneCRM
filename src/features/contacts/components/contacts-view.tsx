@@ -3,11 +3,13 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
+import { Toast, type Notice } from "@/components/ui/toast";
 import { filterContacts } from "../search";
 import type { Contact } from "../types";
 import { ContactFormDialog } from "./contact-form-dialog";
-import { ContactRow } from "./contact-row";
+import { ContactCard } from "./contact-card";
 import { DeleteContactDialog } from "./delete-contact-dialog";
 
 type OpenDialog = { type: "create" } | { type: "edit" | "delete"; contact: Contact } | null;
@@ -15,7 +17,7 @@ type OpenDialog = { type: "create" } | { type: "edit" | "delete"; contact: Conta
 export function ContactsView({ contacts }: { contacts: Contact[] }) {
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<OpenDialog>(null);
-  const [status, setStatus] = useState("");
+  const [notice, setNotice] = useState<Notice>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -23,7 +25,7 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
   const total = contacts.length === 1 ? "1 contacto" : `${contacts.length} contactos`;
 
   function open(next: OpenDialog) {
-    setStatus("");
+    setNotice(null);
     setDialog(next);
   }
 
@@ -31,7 +33,7 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
     // The page cannot receive focus until the dialog has closed.
     flushSync(() => {
       setDialog(null);
-      setStatus(message);
+      setNotice({ kind: "success", text: message });
     });
     if (triggerIsGone) headingRef.current?.focus();
   }
@@ -48,7 +50,7 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-3xl font-bold tracking-tight focus-visible:outline-none"
+            className="text-4xl font-bold tracking-tight focus-visible:outline-none"
           >
             Contactos
           </h1>
@@ -56,18 +58,18 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
         </div>
         {contacts.length > 0 && (
           <Button className="w-full sm:w-auto" onClick={() => open({ type: "create" })}>
+            <Icon name="plus" />
             Nuevo contacto
           </Button>
         )}
       </div>
 
-      <p role="status" className="mt-4 font-medium text-link empty:hidden">
-        {status}
-      </p>
+      <Toast notice={notice} onClose={() => setNotice(null)} />
 
       {contacts.length === 0 ? (
         <div className="mt-6">
           <Message
+            icon="contacts"
             title="Aún no tienes contactos"
             text="Agrega a tu primer cliente. Solo necesitas su nombre; lo demás puedes completarlo después."
           >
@@ -76,7 +78,9 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
         </div>
       ) : (
         <>
-          <input
+          <div className="relative mt-6 sm:max-w-sm">
+            <Icon name="search" className="absolute top-3.5 left-4.5 size-5 text-ink-muted" />
+            <input
             ref={searchRef}
             type="search"
             name="contact-search"
@@ -84,8 +88,9 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
             placeholder="Buscar por nombre o empresa"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="mt-6 min-h-11 w-full rounded-xl border border-field-line bg-surface px-3.5 text-base placeholder:text-ink-muted sm:max-w-sm"
-          />
+            className="min-h-12 w-full rounded-full border border-field-line bg-surface pr-4 pl-12 text-base placeholder:text-ink-muted"
+            />
+          </div>
           <p role="status" className="sr-only">
             {query.trim() && `Resultados: ${visible.length}`}
           </p>
@@ -93,6 +98,7 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
           <div className="mt-6">
             {visible.length === 0 ? (
               <Message
+                icon="search"
                 title="Ningún contacto coincide"
                 text="Revisa cómo lo escribiste o busca por el nombre de la empresa."
               >
@@ -101,9 +107,9 @@ export function ContactsView({ contacts }: { contacts: Contact[] }) {
                 </Button>
               </Message>
             ) : (
-              <ul className="divide-y divide-line rounded-card bg-surface shadow-card">
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {visible.map((contact) => (
-                  <ContactRow
+                  <ContactCard
                     key={contact.id}
                     contact={contact}
                     onEdit={() => open({ type: "edit", contact })}

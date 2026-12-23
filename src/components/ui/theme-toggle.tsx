@@ -1,6 +1,8 @@
 "use client";
 
-export function ThemeToggle() {
+type ThemeToggleProps = { className?: string; label?: string };
+
+export function ThemeToggle({ className = "size-11 hover:bg-surface", label }: ThemeToggleProps) {
   function toggle() {
     const root = document.documentElement;
     const isDark = root.dataset.theme
@@ -20,13 +22,14 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label="Cambiar entre tema claro y oscuro"
-      className="grid size-11 place-items-center rounded-full transition-colors duration-150 hover:bg-surface"
+      aria-label="Tema: cambiar entre claro y oscuro"
+      className={`flex flex-col items-center justify-center gap-1 rounded-full transition-colors duration-150 ${className}`}
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-        <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+      <svg aria-hidden="true" viewBox="0 0 24 24" className={label ? "size-6" : "size-5"} fill="none">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />
       </svg>
+      {label}
     </button>
   );
 }

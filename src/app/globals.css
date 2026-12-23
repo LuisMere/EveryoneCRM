@@ -3,13 +3,17 @@
 :root {
   color-scheme: light dark;
 
+  /* Around the app; the app itself sits on --canvas. */
+  --frame: light-dark(#c5cce4, #070b16);
+  --frame-glass: light-dark(#ffffff59, #ffffff0a);
+  --frame-line: light-dark(#ffffff99, #ffffff1f);
   --canvas: light-dark(#f3f4f6, #111827);
   --surface: light-dark(#ffffff, #1f2937);
   --ink: light-dark(#111827, #f9fafb);
   --ink-muted: light-dark(#374151, #d1d5db);
   --line: light-dark(#d1d5db, #374151);
   /* Background behind groups of cards. */
-  --well: light-dark(#e5e7eb, #0b1120);
+  --well: light-dark(#e2e6f5, #0b1120);
   --field-line: light-dark(#6b7280, #9ca3af);
 
   /* #6366f1 is the brand color. White text on it misses AA, so filled controls use deeper steps. */
@@ -17,6 +21,11 @@
   --action: light-dark(#4338ca, #4f46e5);
   --action-hover: light-dark(#3730a3, #4338ca);
   --link: light-dark(#3730a3, #c7d2fe);
+  --tint: light-dark(#e0e7ff, #312e81);
+  --tint-ink: light-dark(#3730a3, #e0e7ff);
+  --pink-tint: light-dark(#fce7f3, #831843);
+  --pink-tint-ink: light-dark(#831843, #fce7f3);
+  --pink-ink: #500724;
   --urgent: light-dark(#9d174d, #f9a8d4);
   --urgent-fill: #9d174d;
 }
@@ -30,6 +39,9 @@
 }
 
 @theme inline {
+  --color-frame: var(--frame);
+  --color-frame-glass: var(--frame-glass);
+  --color-frame-line: var(--frame-line);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -41,16 +53,22 @@
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-link: var(--link);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-pink-tint: var(--pink-tint);
+  --color-pink-tint-ink: var(--pink-tint-ink);
+  --color-pink-ink: var(--pink-ink);
   --color-urgent: var(--urgent);
   --color-urgent-fill: var(--urgent-fill);
   --font-sans: var(--font-inter);
   --radius-card: 16px;
+  --radius-panel: 26px;
   --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 }
 
 @layer base {
   body {
-    background: var(--canvas);
+    background: var(--frame);
     color: var(--ink);
   }
 
@@ -61,6 +79,22 @@
   :focus-visible {
     outline: 3px solid var(--brand);
     outline-offset: 2px;
+  }
+}
+
+/* Indigo surfaces: navigation and summary. White text reaches 6:1 or more on every stop. */
+@utility bg-panel {
+  background-image: linear-gradient(145deg, #4f46e5, #4338ca 55%, #3730a3);
+}
+
+/* Pink surface for won deals. Use with text-pink-ink. */
+@utility bg-pink-panel {
+  background-image: linear-gradient(145deg, #fbcfe8, #f472b6);
+}
+
+@layer base {
+  .on-panel :focus-visible {
+    outline-color: #ffffff;
   }
 }
 

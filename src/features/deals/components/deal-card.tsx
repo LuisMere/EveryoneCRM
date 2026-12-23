@@ -2,11 +2,9 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import type { ReactNode } from "react";
+import { IconButton } from "@/components/ui/icon-button";
 import { formatAmount } from "../amount";
 import type { Deal } from "../types";
-
-const actionClass =
-  "min-h-11 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 hover:bg-canvas";
 
 export function moveButtonId(dealId: string): string {
   return `move-${dealId}`;
@@ -24,7 +22,7 @@ function CardBody({ deal, handle }: { deal: Deal; handle?: ReactNode }) {
         <p className="text-sm text-ink-muted wrap-anywhere">{deal.contact.company}</p>
       )}
       {deal.amount !== null && (
-        <p className="mt-2 font-semibold tabular-nums">{formatAmount(deal.amount)}</p>
+        <p className="mt-2 text-lg font-bold tracking-tight tabular-nums">{formatAmount(deal.amount)}</p>
       )}
     </>
   );
@@ -33,7 +31,7 @@ function CardBody({ deal, handle }: { deal: Deal; handle?: ReactNode }) {
 /** The copy that follows the pointer while dragging. */
 export function DealCardPreview({ deal }: { deal: Deal }) {
   return (
-    <div className="cursor-grabbing rounded-card border-2 border-brand bg-surface p-4 shadow-xl">
+    <div className="cursor-grabbing rounded-card border-2 border-brand bg-surface p-3.5 shadow-2xl">
       <CardBody deal={deal} />
     </div>
   );
@@ -65,7 +63,7 @@ export function DealCard({ deal, canDrag, onEdit, onMove }: DealCardProps) {
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
         transition,
       }}
-      className={`rounded-card bg-surface p-4 pb-2 shadow-card md:cursor-grab ${isDragging ? "opacity-40" : ""}`}
+      className={`rounded-card bg-surface p-3 shadow-card transition-shadow duration-150 hover:shadow-lg md:cursor-grab ${isDragging ? "opacity-40" : ""}`}
     >
       <CardBody
         deal={deal}
@@ -87,24 +85,17 @@ export function DealCard({ deal, canDrag, onEdit, onMove }: DealCardProps) {
           )
         }
       />
-      <div className="mt-1 -ml-2.5 flex">
+      <div className="mt-3 flex items-center justify-between gap-0.5">
         <button
           type="button"
           id={moveButtonId(deal.id)}
           onClick={onMove}
           aria-label={`Mover a… otra etapa: ${deal.title}`}
-          className={actionClass}
+          className="min-h-11 rounded-full bg-tint px-2.5 text-sm font-semibold whitespace-nowrap text-tint-ink transition-[filter] duration-150 hover:brightness-95"
         >
           Mover a…
         </button>
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={`Editar ${deal.title}`}
-          className={actionClass}
-        >
-          Editar
-        </button>
+        <IconButton icon="pencil" label={`Editar ${deal.title}`} onClick={onEdit} />
       </div>
     </li>
   );

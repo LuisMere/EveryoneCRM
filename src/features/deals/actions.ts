@@ -11,6 +11,12 @@ import { validateDealInput } from "./validation";
 const FOREIGN_KEY_VIOLATION = "23503";
 const NOT_FOUND = "Esta oportunidad ya no existe. Actualiza la página para ver el tablero al día.";
 
+// Contacts also show the stages of their deals.
+function revalidateDeals() {
+  revalidatePath("/board");
+  revalidatePath("/contacts");
+}
+
 function saveError(action: string, code: string): DealFailure {
   if (code === FOREIGN_KEY_VIOLATION) {
     const message = "Ese contacto ya no existe. Elige otro.";
@@ -56,7 +62,7 @@ export async function createDeal(input: unknown): Promise<DealResult> {
   });
   if (error) return saveError("createDeal", error.code);
 
-  revalidatePath("/board");
+  revalidateDeals();
   return { ok: true };
 }
 
@@ -92,7 +98,7 @@ export async function updateDeal(id: string, input: unknown): Promise<DealResult
   if (error) return saveError("updateDeal", error.code);
   if (data.length === 0) return { ok: false, error: NOT_FOUND };
 
-  revalidatePath("/board");
+  revalidateDeals();
   return { ok: true };
 }
 
@@ -115,7 +121,7 @@ export async function moveDeal({ id, stage, index }: DealMove): Promise<DealResu
   }
   if (!found) return { ok: false, error: NOT_FOUND };
 
-  revalidatePath("/board");
+  revalidateDeals();
   return { ok: true };
 }
 
@@ -131,6 +137,6 @@ export async function deleteDeal(id: string): Promise<DealResult> {
     return { ok: false, error: "No se pudo eliminar la oportunidad. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/board");
+  revalidateDeals();
   return { ok: true };
 }

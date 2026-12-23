@@ -8,7 +8,7 @@ const variants = {
 };
 
 export function buttonClass(variant: keyof typeof variants = "primary"): string {
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-70 ${variants[variant]}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-70 ${variants[variant]}`;
 }
 
 type ButtonProps = ComponentProps<"button"> & {
