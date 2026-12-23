@@ -39,8 +39,8 @@ async function seedDemoData(supabase: SupabaseClient, user: User, today: string)
   // The user already has contacts of their own: do not mix in fictional ones.
   if (existing.some(({ id }) => !demoIds.has(id))) return true;
 
-  // Contacts go first because the other tables reference them.
-  for (const table of ["contacts", "deals", "activities", "tasks"] as const) {
+  // Contacts and tags go first because the other tables reference them.
+  for (const table of ["contacts", "tags", "contact_tags", "deals", "activities", "tasks"] as const) {
     const rows: Record<string, unknown>[] = demo[table];
     const { error } = await supabase.from(table).upsert(rows, { ignoreDuplicates: true });
     if (error) {
@@ -71,5 +71,5 @@ export async function startDemo(today: string): Promise<{ error: string }> {
     return { error: "No se pudieron preparar los datos de ejemplo. Inténtalo de nuevo." };
   }
 
-  redirect("/board");
+  redirect("/today");
 }

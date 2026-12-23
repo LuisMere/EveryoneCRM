@@ -19,7 +19,7 @@ type Props = {
 };
 
 // In the order they appear, so focus goes to the first one with an error.
-const fieldNames = ["title", "contactId", "amount", "stage"] as const;
+const fieldNames = ["title", "contactId", "amount", "stage", "expectedCloseOn"] as const;
 
 export function DealFormDialog({ deal, contacts, onClose, onSaved, onDelete }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -38,6 +38,9 @@ export function DealFormDialog({ deal, contacts, onClose, onSaved, onDelete }: P
     if (pending) return;
 
     const fields = Object.fromEntries(new FormData(event.currentTarget));
+    // The browser sends a half-written date as empty. It must not pass as "no date".
+    const dateInput = event.currentTarget.elements.namedItem("expectedCloseOn") as HTMLInputElement;
+    if (dateInput.validity.badInput) fields.expectedCloseOn = "incomplete";
     const input = validateDealInput(fields);
     if (!input.ok) {
       showFailure({ ok: false, error: "", fieldErrors: input.fieldErrors });
@@ -114,6 +117,13 @@ export function DealFormDialog({ deal, contacts, onClose, onSaved, onDelete }: P
             ))}
           </SelectField>
         </div>
+        <TextField
+          label="Fecha estimada de cierre"
+          name="expectedCloseOn"
+          type="date"
+          defaultValue={deal?.expectedCloseOn ?? ""}
+          error={errors?.expectedCloseOn}
+        />
 
         <p role="alert" className="font-medium text-urgent empty:hidden">
           {failure?.error}

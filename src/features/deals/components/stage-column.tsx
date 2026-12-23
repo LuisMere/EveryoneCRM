@@ -4,15 +4,9 @@ import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Icon } from "@/components/ui/icon";
 import { formatAmount, sumAmounts } from "../amount";
-import type { DealStage } from "../stages";
+import { stageFill, type DealStage } from "../stages";
 import type { Deal } from "../types";
 import { DealCard } from "./deal-card";
-
-function badgeClass(stage: DealStage): string {
-  if (stage === "won") return "bg-pink-panel text-pink-ink";
-  if (stage === "lost") return "bg-ink-muted text-surface";
-  return "bg-panel text-white";
-}
 
 type StageColumnProps = {
   stage: DealStage;
@@ -45,7 +39,7 @@ export function StageColumn({
     >
       <div className="px-2 pb-3 text-center">
         <span
-          className={`absolute -top-6 left-1/2 grid size-13 -translate-x-1/2 place-items-center rounded-[18px] shadow-card ${badgeClass(stage)}`}
+          className={`absolute -top-6 left-1/2 grid size-13 -translate-x-1/2 place-items-center rounded-[18px] shadow-card ${stageFill[stage]}`}
         >
           <Icon name={stage} className="size-6" />
         </span>

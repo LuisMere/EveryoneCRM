@@ -6,7 +6,9 @@ import { Icon } from "./icon";
 import { ThemeToggle } from "./theme-toggle";
 
 const sections = [
+  { href: "/today", label: "Hoy", icon: "today" },
   { href: "/board", label: "Tablero", icon: "board" },
+  { href: "/calendar", label: "Calendario", icon: "calendar" },
   { href: "/contacts", label: "Contactos", icon: "contacts" },
 ] as const;
 
@@ -38,11 +40,11 @@ export function NavBar({ pathname }: { pathname?: string }) {
           <span className="h-5 w-1.5 rounded-full bg-[#f472b6]" />
         </span>
       </Link>
-      <div className="flex gap-1.5 md:mt-4 md:flex-1 md:flex-col">
-        <nav aria-label="Secciones" className="flex-[2] md:flex-none">
-          <ul className="flex gap-1.5 md:flex-col">
+      <div className="flex gap-1 md:mt-4 md:gap-1.5 md:flex-1 md:flex-col">
+        <nav aria-label="Secciones" className="min-w-0 flex-1 md:flex-none">
+          <ul className="flex gap-1 md:flex-col md:gap-1.5">
             {sections.map(({ href, label, icon }) => (
-              <li key={href} className="flex-1">
+              <li key={href} className="min-w-0 flex-1">
                 <Link
                   href={href}
                   aria-current={currentState(href, pathname)}
@@ -55,7 +57,7 @@ export function NavBar({ pathname }: { pathname?: string }) {
             ))}
           </ul>
         </nav>
-        <div className="flex-1 md:mt-auto md:flex-none">
+        <div className="w-11 md:mt-auto md:w-auto">
           <ThemeToggle label="Tema" className={`${itemClass} hover:bg-white/15`} />
         </div>
       </div>

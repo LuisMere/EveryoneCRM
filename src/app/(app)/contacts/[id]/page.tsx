@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Contacto | CRM ligero" };
 
 export default async function ContactPage({ params }: PageProps<"/contacts/[id]">) {
   const { id } = await params;
-  const contact = await getContact(id);
-  if (!contact) notFound();
+  const found = await getContact(id);
+  if (!found) notFound();
 
-  return <ContactDetailView key={contact.id} contact={contact} />;
+  return <ContactDetailView key={found.contact.id} {...found} />;
 }

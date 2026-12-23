@@ -1,7 +1,7 @@
 "use server";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { revalidatePath } from "next/cache";
+import { revalidateApp } from "@/lib/revalidate";
 import { FOREIGN_KEY_VIOLATION, getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
 import { isUuid } from "../contacts/validation";
 import { isDealStage, type DealStage } from "./stages";
@@ -9,13 +9,6 @@ import type { DealFailure, DealMove, DealResult } from "./types";
 import { validateDealInput } from "./validation";
 
 const NOT_FOUND = "Esta oportunidad ya no existe. Actualiza la página para ver el tablero al día.";
-
-// Contacts also show the stages of their deals.
-function revalidateDeals() {
-  revalidatePath("/board");
-  revalidatePath("/contacts");
-  revalidatePath("/(app)/contacts/[id]", "page");
-}
 
 function saveError(action: string, code: string): DealFailure {
   if (code === FOREIGN_KEY_VIOLATION) {
@@ -47,7 +40,7 @@ export async function createDeal(input: unknown): Promise<DealResult> {
   if (!result.ok) {
     return { ok: false, error: "Revisa los campos marcados.", fieldErrors: result.fieldErrors };
   }
-  const { title, contactId, amount, stage } = result.data;
+  const { title, contactId, amount, stage, expectedCloseOn } = result.data;
 
   const top = await topPosition(supabase, userId, stage);
   if (top.error) return saveError("createDeal", top.error.code);
@@ -58,11 +51,12 @@ export async function createDeal(input: unknown): Promise<DealResult> {
     title,
     amount,
     stage,
+    expected_close_on: expectedCloseOn,
     position: top.position,
   });
   if (error) return saveError("createDeal", error.code);
 
-  revalidateDeals();
+  revalidateApp();
   return { ok: true };
 }
 
@@ -75,13 +69,19 @@ export async function updateDeal(id: string, input: unknown): Promise<DealResult
   if (!result.ok) {
     return { ok: false, error: "Revisa los campos marcados.", fieldErrors: result.fieldErrors };
   }
-  const { title, contactId, amount, stage } = result.data;
+  const { title, contactId, amount, stage, expectedCloseOn } = result.data;
 
   const current = await supabase.from("deals").select("stage").eq("id", id).eq("owner_id", userId);
   if (current.error) return saveError("updateDeal", current.error.code);
   if (current.data.length === 0) return { ok: false, error: NOT_FOUND };
 
-  const changes: Record<string, unknown> = { title, contact_id: contactId, amount, stage };
+  const changes: Record<string, unknown> = {
+    title,
+    contact_id: contactId,
+    amount,
+    stage,
+    expected_close_on: expectedCloseOn,
+  };
   if (current.data[0].stage !== stage) {
     const top = await topPosition(supabase, userId, stage);
     if (top.error) return saveError("updateDeal", top.error.code);
@@ -98,7 +98,7 @@ export async function updateDeal(id: string, input: unknown): Promise<DealResult
   if (error) return saveError("updateDeal", error.code);
   if (data.length === 0) return { ok: false, error: NOT_FOUND };
 
-  revalidateDeals();
+  revalidateApp();
   return { ok: true };
 }
 
@@ -121,7 +121,7 @@ export async function moveDeal({ id, stage, index }: DealMove): Promise<DealResu
   }
   if (!found) return { ok: false, error: NOT_FOUND };
 
-  revalidateDeals();
+  revalidateApp();
   return { ok: true };
 }
 
@@ -137,6 +137,6 @@ export async function deleteDeal(id: string): Promise<DealResult> {
     return { ok: false, error: "No se pudo eliminar la oportunidad. Inténtalo de nuevo." };
   }
 
-  revalidateDeals();
+  revalidateApp();
   return { ok: true };
 }

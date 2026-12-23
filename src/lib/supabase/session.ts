@@ -25,3 +25,6 @@ export const SESSION_EXPIRED = "Tu sesión terminó. Vuelve al inicio para entra
 
 /** Postgres code: the row points to something that is gone or belongs to someone else. */
 export const FOREIGN_KEY_VIOLATION = "23503";
+
+/** Postgres code: another row already has that value. */
+export const UNIQUE_VIOLATION = "23505";

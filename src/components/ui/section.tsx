@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type Ref } from "react";
-import { Icon, type IconName } from "@/components/ui/icon";
+import { Icon, type IconName } from "./icon";
 
 type Props = {
   icon: IconName;
@@ -10,7 +10,7 @@ type Props = {
 };
 
 /** Same shape as a board column: a badge on top of a soft background. */
-export function ContactSection({ icon, title, headingRef, className = "", children }: Props) {
+export function Section({ icon, title, headingRef, className = "", children }: Props) {
   const headingId = useId();
 
   return (

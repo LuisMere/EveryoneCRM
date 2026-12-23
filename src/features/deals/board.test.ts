@@ -4,7 +4,7 @@ import type { DealStage } from "./stages";
 import type { Deal } from "./types";
 
 function deal(id: string, stage: DealStage): Deal {
-  return { id, stage, title: id, amount: null, contact: { id: "c", name: "Ana", company: null } };
+  return { id, stage, title: id, amount: null, expectedCloseOn: null, contact: { id: "c", name: "Ana", company: null, email: null } };
 }
 
 const deals = [deal("a", "new"), deal("b", "new"), deal("c", "new"), deal("d", "won")];

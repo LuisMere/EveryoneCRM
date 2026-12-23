@@ -1,3 +1,4 @@
+import { isDate } from "../../lib/dates";
 import { isUuid } from "../contacts/validation";
 import { parseAmount } from "./amount";
 import { isDealStage } from "./stages";
@@ -14,15 +15,26 @@ export function validateDealInput(input: unknown): ValidationResult {
   const { contactId, stage } = raw;
   const amount = parseAmount(typeof raw.amount === "string" ? raw.amount : "");
 
+  const expectedCloseOn = raw.expectedCloseOn || null;
+
   const fieldErrors: DealFieldErrors = {};
   if (!title) fieldErrors.title = "Escribe un título para la oportunidad.";
   if (!isUuid(contactId)) fieldErrors.contactId = "Elige un contacto.";
   if (!amount.ok) fieldErrors.amount = amount.error;
   if (!isDealStage(stage)) fieldErrors.stage = "Elige una etapa.";
+  if (expectedCloseOn !== null && !isDate(expectedCloseOn)) {
+    fieldErrors.expectedCloseOn = "Elige una fecha válida o deja el campo vacío.";
+  }
 
   // Repeats the checks so TypeScript knows the final types.
-  if (!title || !isUuid(contactId) || !amount.ok || !isDealStage(stage)) {
+  if (
+    !title ||
+    !isUuid(contactId) ||
+    !amount.ok ||
+    !isDealStage(stage) ||
+    (expectedCloseOn !== null && !isDate(expectedCloseOn))
+  ) {
     return { ok: false, fieldErrors };
   }
-  return { ok: true, data: { title, contactId, amount: amount.amount, stage } };
+  return { ok: true, data: { title, contactId, amount: amount.amount, stage, expectedCloseOn } };
 }

@@ -1,27 +1,41 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
 import { Toast, type Notice } from "@/components/ui/toast";
-import { filterContacts } from "../search";
+import { filterContacts, noFilters } from "../search";
+import type { Tag } from "../tags";
 import type { Contact } from "../types";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { ContactCard } from "./contact-card";
+import { ContactFilterBar } from "./contact-filters";
 import { DeleteContactDialog } from "./delete-contact-dialog";
+import { DeleteTagDialog, RenameTagDialog, TagManagerDialog, type TagWithCount } from "./tag-dialogs";
 
-type OpenDialog = { type: "create" } | { type: "edit" | "delete"; contact: Contact } | null;
+type OpenDialog =
+  | { type: "create" | "tags" }
+  | { type: "edit" | "delete"; contact: Contact }
+  | { type: "rename-tag" | "delete-tag"; tag: TagWithCount }
+  | null;
 
 type ContactsViewProps = {
   contacts: Contact[];
+  tags: Tag[];
+  duplicateCount: number;
   /** The user comes from the page of a contact they have just deleted. */
   justDeleted?: boolean;
 };
 
-export function ContactsView({ contacts, justDeleted = false }: ContactsViewProps) {
-  const [query, setQuery] = useState("");
+function countContacts(count: number): string {
+  return count === 1 ? "1 contacto" : `${count} contactos`;
+}
+
+export function ContactsView({ contacts, tags, duplicateCount, justDeleted = false }: ContactsViewProps) {
+  const [chosen, setFilters] = useState(noFilters);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -38,8 +52,10 @@ export function ContactsView({ contacts, justDeleted = false }: ContactsViewProp
     return () => clearTimeout(timer);
   }, [justDeleted]);
 
-  const visible = filterContacts(contacts, query);
-  const total = contacts.length === 1 ? "1 contacto" : `${contacts.length} contactos`;
+  // A tag that no longer exists must not keep hiding contacts.
+  const filters = { ...chosen, tagIds: chosen.tagIds.filter((id) => tags.some((tag) => tag.id === id)) };
+  const isFiltering = filters.query.trim() !== "" || filters.tagIds.length > 0 || filters.stage !== null;
+  const visible = filterContacts(contacts, filters);
 
   function open(next: OpenDialog) {
     setNotice(null);
@@ -55,8 +71,8 @@ export function ContactsView({ contacts, justDeleted = false }: ContactsViewProp
     if (triggerIsGone) headingRef.current?.focus();
   }
 
-  function clearSearch() {
-    setQuery("");
+  function clearFilters() {
+    setFilters(noFilters);
     searchRef.current?.focus();
   }
 
@@ -71,7 +87,7 @@ export function ContactsView({ contacts, justDeleted = false }: ContactsViewProp
           >
             Contactos
           </h1>
-          {contacts.length > 0 && <p className="mt-1 text-ink-muted">{total}</p>}
+          {contacts.length > 0 && <p className="mt-1 text-ink-muted">{countContacts(contacts.length)}</p>}
         </div>
         {contacts.length > 0 && (
           <Button className="w-full sm:w-auto" onClick={() => open({ type: "create" })}>
@@ -95,36 +111,58 @@ export function ContactsView({ contacts, justDeleted = false }: ContactsViewProp
         </div>
       ) : (
         <>
-          <div className="relative mt-6 sm:max-w-sm">
-            <Icon name="search" className="absolute top-3.5 left-4.5 size-5 text-ink-muted" />
-            <input
-            ref={searchRef}
-            type="search"
-            name="contact-search"
-            aria-label="Buscar por nombre o empresa"
-            placeholder="Buscar por nombre o empresa"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className="min-h-12 w-full rounded-full border border-field-line bg-surface pr-4 pl-12 text-base placeholder:text-ink-muted"
-            />
-          </div>
-          <p role="status" className="sr-only">
-            {query.trim() && `Resultados: ${visible.length}`}
-          </p>
+          {duplicateCount > 0 && (
+            <Link
+              href="/contacts/duplicates"
+              className="mt-5 flex items-center gap-3 rounded-card bg-pink-tint px-4 py-3 text-pink-tint-ink transition-[filter] duration-150 hover:brightness-95"
+            >
+              <Icon name="merge" className="size-6" />
+              <span className="flex-1 font-medium">
+                {duplicateCount === 1
+                  ? "Hay 1 pareja de contactos que parece repetida"
+                  : `Hay ${duplicateCount} parejas de contactos que parecen repetidas`}
+              </span>
+              <span className="font-semibold underline underline-offset-4">Revisar</span>
+            </Link>
+          )}
 
-          <div className="mt-6">
-            {visible.length === 0 ? (
-              <Message
-                icon="search"
-                title="Ningún contacto coincide"
-                text="Revisa cómo lo escribiste o busca por el nombre de la empresa."
+          <ContactFilterBar
+            filters={filters}
+            tags={tags}
+            searchRef={searchRef}
+            onChange={setFilters}
+            onManageTags={() => open({ type: "tags" })}
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-x-3">
+            <p role="status" className="text-ink-muted">
+              {isFiltering && `${visible.length} de ${countContacts(contacts.length)}`}
+            </p>
+            {isFiltering && visible.length > 0 && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="min-h-11 font-semibold text-link underline-offset-4 hover:underline"
               >
-                <Button variant="secondary" onClick={clearSearch}>
-                  Limpiar búsqueda
-                </Button>
-              </Message>
+                Quitar filtros
+              </button>
+            )}
+          </div>
+
+          <div className="mt-3">
+            {visible.length === 0 ? (
+              <div className="pt-6">
+                <Message
+                  icon="search"
+                  title="Ningún contacto coincide"
+                  text="Revisa cómo lo escribiste, busca por el nombre de la empresa o quita algún filtro."
+                >
+                  <Button variant="secondary" onClick={clearFilters}>
+                    Quitar filtros
+                  </Button>
+                </Message>
+              </div>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {visible.map((contact) => (
                   <ContactCard
                     key={contact.id}
@@ -142,6 +180,7 @@ export function ContactsView({ contacts, justDeleted = false }: ContactsViewProp
       {(dialog?.type === "create" || dialog?.type === "edit") && (
         <ContactFormDialog
           contact={dialog.type === "edit" ? dialog.contact : undefined}
+          tags={tags}
           onClose={() => setDialog(null)}
           onSaved={() =>
             finish(
@@ -156,6 +195,31 @@ export function ContactsView({ contacts, justDeleted = false }: ContactsViewProp
           contact={dialog.contact}
           onClose={() => setDialog(null)}
           onDeleted={() => finish("Contacto eliminado.", true)}
+        />
+      )}
+      {dialog?.type === "tags" && (
+        <TagManagerDialog
+          tags={tags.map((tag) => ({
+            ...tag,
+            count: contacts.filter((contact) => contact.tags.some(({ id }) => id === tag.id)).length,
+          }))}
+          onRename={(tag) => setDialog({ type: "rename-tag", tag })}
+          onDelete={(tag) => setDialog({ type: "delete-tag", tag })}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.type === "rename-tag" && (
+        <RenameTagDialog
+          tag={dialog.tag}
+          onClose={() => setDialog(null)}
+          onDone={() => finish("Etiqueta cambiada.", true)}
+        />
+      )}
+      {dialog?.type === "delete-tag" && (
+        <DeleteTagDialog
+          tag={dialog.tag}
+          onClose={() => setDialog(null)}
+          onDone={() => finish("Etiqueta eliminada.", true)}
         />
       )}
     </>

@@ -1,7 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { isDate, latestDay } from "@/lib/dates";
+import { revalidateApp } from "@/lib/revalidate";
 import { FOREIGN_KEY_VIOLATION, getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
 import { isUuid } from "../contacts/validation";
 import type { TaskCompletion, TaskResult } from "./types";
@@ -34,7 +34,7 @@ export async function createTask(contactId: string, input: unknown): Promise<Tas
     return { ok: false, error: SAVE_FAILED };
   }
 
-  revalidatePath("/(app)/contacts/[id]", "page");
+  revalidateApp();
   return { ok: true };
 }
 
@@ -62,7 +62,7 @@ async function updateRow(
   }
   if (data.length === 0) return { ok: false, error: NOT_FOUND };
 
-  revalidatePath("/(app)/contacts/[id]", "page");
+  revalidateApp();
   return { ok: true };
 }
 
@@ -97,6 +97,6 @@ export async function deleteTask(id: string): Promise<TaskResult> {
     return { ok: false, error: "No se pudo eliminar la tarea. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/(app)/contacts/[id]", "page");
+  revalidateApp();
   return { ok: true };
 }

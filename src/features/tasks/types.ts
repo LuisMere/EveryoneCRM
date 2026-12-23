@@ -9,7 +9,8 @@ export type Task = TaskInput & {
   createdAt: string;
 };
 
-export type TaskField = keyof TaskInput;
+/** `contactId` is only in forms where the user chooses the contact. */
+export type TaskField = keyof TaskInput | "contactId";
 
 export type TaskResult = ActionResult<TaskField>;
 

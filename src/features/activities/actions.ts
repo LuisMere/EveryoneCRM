@@ -1,7 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { latestDay } from "@/lib/dates";
+import { revalidateApp } from "@/lib/revalidate";
 import { FOREIGN_KEY_VIOLATION, getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
 import { isUuid } from "../contacts/validation";
 import type { ActivityInput, ActivityResult } from "./types";
@@ -35,7 +35,7 @@ export async function createActivity(contactId: string, input: unknown): Promise
     return { ok: false, error: SAVE_FAILED };
   }
 
-  revalidatePath("/(app)/contacts/[id]", "page");
+  revalidateApp();
   return { ok: true };
 }
 
@@ -62,7 +62,7 @@ export async function updateActivity(id: string, input: unknown): Promise<Activi
   }
   if (data.length === 0) return { ok: false, error: NOT_FOUND };
 
-  revalidatePath("/(app)/contacts/[id]", "page");
+  revalidateApp();
   return { ok: true };
 }
 
@@ -78,6 +78,6 @@ export async function deleteActivity(id: string): Promise<ActivityResult> {
     return { ok: false, error: "No se pudo eliminar la actividad. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/(app)/contacts/[id]", "page");
+  revalidateApp();
   return { ok: true };
 }

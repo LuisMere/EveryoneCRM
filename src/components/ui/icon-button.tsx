@@ -7,13 +7,20 @@ type IconButtonProps = Omit<ComponentProps<"button">, "children"> & {
   label: string;
 };
 
+/** Also for links that look like these buttons. */
+export const iconButtonClass =
+  "grid size-11 shrink-0 place-items-center rounded-full border border-line transition-colors duration-150 hover:bg-canvas";
+
+/** Smaller inside cards when there is a mouse. Fingers keep the full size. */
+export const compactButton = "pointer-fine:size-9";
+
 export function IconButton({ icon, label, className = "", ...props }: IconButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
-      className={`grid size-11 shrink-0 place-items-center rounded-full border border-line transition-colors duration-150 hover:bg-canvas ${className}`}
+      className={`${iconButtonClass} ${className}`}
       {...props}
     >
       <Icon name={icon} className="size-[1.15rem]" />

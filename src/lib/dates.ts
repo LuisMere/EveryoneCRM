@@ -38,3 +38,39 @@ export function formatDate(date: string): string {
   const [year, month, day] = date.split("-").map(Number);
   return `${day} ${months[month - 1]} ${year}`;
 }
+
+const monthNames = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+/** Monday first. */
+export const weekdayNames = [
+  "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo",
+];
+
+/** 0 is Monday and 6 is Sunday. */
+export function weekday(date: string): number {
+  return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+}
+
+/** For example "miércoles 23 de diciembre". */
+export function formatLongDay(date: string): string {
+  const [, month, day] = date.split("-").map(Number);
+  return `${weekdayNames[weekday(date)]} ${day} de ${monthNames[month - 1]}`;
+}
+
+/** For example "Diciembre 2026". */
+export function formatMonth(date: string): string {
+  const [year, month] = date.split("-").map(Number);
+  const name = monthNames[month - 1];
+  return `${name[0].toUpperCase()}${name.slice(1)} ${year}`;
+}
+
+/** The same day of another month, or its last day when that month is shorter. */
+export function addMonths(date: string, months: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + months, 0));
+  lastDay.setUTCDate(Math.min(day, lastDay.getUTCDate()));
+  return toText(lastDay);
+}

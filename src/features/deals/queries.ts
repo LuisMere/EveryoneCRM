@@ -7,13 +7,13 @@ export async function getBoard(): Promise<{ deals: Deal[]; contacts: DealContact
   const [deals, contacts] = await Promise.all([
     supabase
       .from("deals")
-      .select("id, title, amount, stage, contact:contacts(id, name, company)")
+      .select("id, title, amount, stage, expectedCloseOn:expected_close_on, contact:contacts(id, name, company, email)")
       // Same order as the move_deal SQL function.
       .order("position")
       .order("created_at", { ascending: false })
       .order("id")
       .overrideTypes<Deal[], { merge: false }>(),
-    supabase.from("contacts").select("id, name, company").order("name"),
+    supabase.from("contacts").select("id, name, company, email").order("name"),
   ]);
   if (deals.error) throw deals.error;
   if (contacts.error) throw contacts.error;

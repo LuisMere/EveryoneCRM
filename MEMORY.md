@@ -2,6 +2,7 @@
 Spec 001 (contactos y base) terminada y verificada con Supabase real. Detalle en `specs/001-contactos/tasks.md`.
 Spec 002 (tablero) terminada y verificada con Supabase real. Detalle en `specs/002-tablero/tasks.md`.
 Spec 003 (actividades y tareas) terminada y verificada con Supabase real. Detalle en `specs/003-actividades-tareas/tasks.md`.
+Spec 004 (Hoy, WhatsApp, fecha de cierre, calendario, etiquetas y duplicados) terminada y verificada con Supabase real. Detalle en `specs/004-hoy-calendario-contactos/tasks.md`.
 
 ## Decisiones
 - Next.js 16 (App Router) + Supabase SSR.
@@ -13,10 +14,18 @@ Spec 003 (actividades y tareas) terminada y verificada con Supabase real. Detall
 - Los botones usan índigos más oscuros que #6366F1, porque el texto blanco sobre ese color no llega a contraste AA.
 - Mover oportunidades pasa por la función SQL `move_deal` (todo o nada). `board.ts` sigue la misma regla de orden: si cambia una, cambia la otra.
 - Montos solo en dólares. Se validan en la app y en la base (nunca negativos).
-- Diseño rehecho (2026-12-23) a partir de las dos imágenes de `docs/design/`: marco lavanda, barra lateral índigo (abajo en el celular), resumen con monto por etapa, tarjeta rosa de ganado e iconos por etapa. Sin fotos ni avatares, como pide `design.md`; cada contacto muestra las etapas de sus oportunidades.
+- Diseño rehecho (2026-12-23) a partir de las dos imágenes de `docs/design/`: marco lavanda, barra lateral índigo (abajo en el celular), resumen con monto por etapa, tarjeta rosa de ganado e iconos por etapa. Cada contacto muestra las etapas de sus oportunidades.
+- Fotos en las tarjetas (2026-12-23, pedido por el usuario): solo para los contactos de la demo, según su correo `@example.com` (`src/features/demo/photos.ts`). No hay columna de foto en la base; el resto muestra sus iniciales.
+- Lo que se arrastra en el tablero no se puede girar en su elemento exterior: dnd-kit lo mide y las flechas del teclado fallan.
 - Los colores nuevos son variables en `globals.css`; `bg-panel` y `bg-pink-panel` son los dos fondos con degradado.
 - Fechas de tareas y actividades: texto `AAAA-MM-DD` sin hora (`src/lib/dates.ts`). "Hoy" siempre es el día del navegador (`useToday`), nunca el del servidor.
 - Formularios nuevos: usar `FormDialog`; borrados: `ConfirmDeleteDialog`.
+- La app se abre en Hoy (`/today`). Hoy y Calendario comparten `src/features/agenda/`.
+- Cada cambio llama a `revalidateApp()`, que refresca todas las secciones.
+- Teléfonos sin código de país: República Dominicana (+1). Regla en `src/lib/phone.ts`.
+- `normalizeText` (app) y `text_key` (SQL) siguen la misma regla: si cambia una, cambia la otra.
+- Guardar un contacto con etiquetas y unir dos contactos pasan por `save_contact` y `merge_contacts` (todo o nada).
+- Al borrar un usuario en Supabase se borran todos sus datos.
 
 ## Herramientas
 - Claude Code lee `.mcp.json`; opencode lee `opencode.json`. Si cambias un MCP, cambia ambos.
@@ -24,6 +33,6 @@ Spec 003 (actividades y tareas) terminada y verificada con Supabase real. Detall
   `New-Item -ItemType Directory -Force .claude; New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)`
 
 ## Pendiente
-1. Escribir y aprobar la spec 004 (pantalla Hoy: tareas de todos los contactos).
+1. Elegir la spec 005. Propuesta: registro con correo y contraseña, junto con el CAPTCHA.
 2. CAPTCHA desactivado en Supabase durante el desarrollo (2026-12-23). Integrarlo y reactivarlo antes de publicar.
 3. La migración inicial se aplicó a mano y no consta en el historial de Supabase; tenerlo en cuenta antes de usar `supabase db push`.

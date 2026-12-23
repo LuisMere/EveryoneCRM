@@ -3,37 +3,62 @@
 import { useSortable } from "@dnd-kit/sortable";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconButton } from "@/components/ui/icon-button";
+import { Icon } from "@/components/ui/icon";
+import { Avatar } from "../../contacts/components/avatar";
 import { formatAmount } from "../amount";
+import type { DealStage } from "../stages";
 import type { Deal } from "../types";
+import { CloseDate } from "./close-date";
 
 export function moveButtonId(dealId: string): string {
   return `move-${dealId}`;
 }
 
-function CardBody({ deal, handle }: { deal: Deal; handle?: ReactNode }) {
+const stubButton =
+  "min-h-11 rounded-full transition-colors duration-150 hover:bg-surface focus-visible:-outline-offset-2 pointer-fine:min-h-8";
+
+function stubClass(stage: DealStage): string {
+  if (stage === "won") return "bg-pink-tint text-pink-tint-ink";
+  if (stage === "lost") return "bg-line text-ink";
+  return "bg-tint text-tint-ink";
+}
+
+/** A ticket: who and what above the perforation, and the amount on the stub. */
+function Ticket({ deal, handle, actions }: { deal: Deal; handle?: ReactNode; actions?: ReactNode }) {
+  const { title, contact, amount, stage, expectedCloseOn } = deal;
   return (
     <>
-      <div className="flex items-start gap-1">
-        <h3 className="min-w-0 flex-1 font-semibold wrap-anywhere">{deal.title}</h3>
+      <div className="ticket-top relative rounded-t-card bg-surface px-2.5 pt-2.5 pb-2">
+        <div className="flex items-start gap-2">
+          <Avatar person={contact} className="size-10 text-sm" />
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm leading-snug font-semibold wrap-anywhere">{title}</h3>
+            <p className="text-xs wrap-anywhere">
+              <Link
+                href={`/contacts/${contact.id}`}
+                // Otherwise the browser drags the link instead of the card.
+                draggable={false}
+                className="-my-0.5 inline-block py-1 underline-offset-4 hover:underline"
+              >
+                {contact.name}
+              </Link>
+            </p>
+          </div>
+        </div>
+        {contact.company && <p className="mt-1 text-xs text-ink-muted wrap-anywhere">{contact.company}</p>}
+        {expectedCloseOn && <CloseDate stage={stage} date={expectedCloseOn} small />}
         {handle}
       </div>
-      <p className="mt-0.5 text-sm wrap-anywhere">
-        <Link
-          href={`/contacts/${deal.contact.id}`}
-          // Otherwise the browser drags the link instead of the card.
-          draggable={false}
-          className="inline-block py-0.5 underline-offset-4 hover:underline"
-        >
-          {deal.contact.name}
-        </Link>
-      </p>
-      {deal.contact.company && (
-        <p className="text-sm text-ink-muted wrap-anywhere">{deal.contact.company}</p>
-      )}
-      {deal.amount !== null && (
-        <p className="mt-2 text-lg font-bold tracking-tight tabular-nums">{formatAmount(deal.amount)}</p>
-      )}
+      <div
+        className={`ticket-stub flex min-h-9 items-center justify-between gap-1 rounded-b-card py-0.5 pr-1.5 pl-3 ${stubClass(stage)}`}
+      >
+        {amount === null ? (
+          <p className="text-xs">Sin monto</p>
+        ) : (
+          <p className="font-bold tracking-tight tabular-nums">{formatAmount(amount)}</p>
+        )}
+        {actions}
+      </div>
     </>
   );
 }
@@ -41,8 +66,11 @@ function CardBody({ deal, handle }: { deal: Deal; handle?: ReactNode }) {
 /** The copy that follows the pointer while dragging. */
 export function DealCardPreview({ deal }: { deal: Deal }) {
   return (
-    <div className="cursor-grabbing rounded-card border-2 border-brand bg-surface p-3.5 shadow-2xl">
-      <CardBody deal={deal} />
+    // dnd-kit measures the outer element. If it were tilted, the arrow keys would pick a wrong place.
+    <div className="cursor-grabbing">
+      <div className="rotate-2 drop-shadow-2xl">
+        <Ticket deal={deal} />
+      </div>
     </div>
   );
 }
@@ -73,9 +101,9 @@ export function DealCard({ deal, canDrag, onEdit, onMove }: DealCardProps) {
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
         transition,
       }}
-      className={`rounded-card bg-surface p-3 shadow-card transition-shadow duration-150 hover:shadow-lg md:cursor-grab ${isDragging ? "opacity-40" : ""}`}
+      className={`group @container drop-shadow-md transition-[filter] duration-150 hover:drop-shadow-lg md:cursor-grab ${isDragging ? "opacity-40" : ""}`}
     >
-      <CardBody
+      <Ticket
         deal={deal}
         handle={
           canDrag && (
@@ -84,7 +112,7 @@ export function DealCard({ deal, canDrag, onEdit, onMove }: DealCardProps) {
               ref={setActivatorNodeRef}
               {...attributes}
               aria-label={`Arrastrar ${deal.title}`}
-              className="-mt-1.5 -mr-2 hidden size-9 shrink-0 cursor-grab place-items-center rounded-lg text-ink-muted hover:bg-canvas md:grid"
+              className="absolute top-1.5 right-1.5 hidden size-7 cursor-grab place-items-center rounded-lg bg-canvas text-ink-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:-outline-offset-2 md:grid"
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="currentColor">
                 {[4, 8, 12].flatMap((y) =>
@@ -94,19 +122,32 @@ export function DealCard({ deal, canDrag, onEdit, onMove }: DealCardProps) {
             </button>
           )
         }
+        actions={
+          <div className="flex shrink-0 items-center">
+            {/* A narrow column only has room for the icon. */}
+            <button
+              type="button"
+              id={moveButtonId(deal.id)}
+              onClick={onMove}
+              aria-label={`Mover a… otra etapa: ${deal.title}`}
+              title="Mover a…"
+              className={`${stubButton} grid min-w-11 place-items-center px-2 text-sm font-semibold whitespace-nowrap pointer-fine:min-w-8`}
+            >
+              <span className="hidden @2xs:inline">Mover a…</span>
+              <Icon name="move" className="size-4.5 @2xs:hidden" />
+            </button>
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={`Editar ${deal.title}`}
+              title="Editar"
+              className={`${stubButton} grid min-w-11 place-items-center pointer-fine:min-w-8`}
+            >
+              <Icon name="pencil" className="size-4" />
+            </button>
+          </div>
+        }
       />
-      <div className="mt-3 flex items-center justify-between gap-0.5">
-        <button
-          type="button"
-          id={moveButtonId(deal.id)}
-          onClick={onMove}
-          aria-label={`Mover a… otra etapa: ${deal.title}`}
-          className="min-h-11 rounded-full bg-tint px-2.5 text-sm font-semibold whitespace-nowrap text-tint-ink transition-[filter] duration-150 hover:brightness-95"
-        >
-          Mover a…
-        </button>
-        <IconButton icon="pencil" label={`Editar ${deal.title}`} onClick={onEdit} />
-      </div>
     </li>
   );
 }

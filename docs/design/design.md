@@ -19,7 +19,11 @@ Un diseño "amigable pero capaz". La interfaz actúa como un asistente personal,
 ## Componentes y Estilo
 - **Tarjetas:** Borde redondeado (16px), sombras sutiles (0 4px 6px -1px rgba(0, 0, 0, 0.1)).
 - **Glassmorphism:** Reservado exclusivamente para componentes flotantes (modales, tooltips) para mantener la limpieza visual.
-- **Avatares:** Desactivados en listas; el espacio se optimiza para mostrar el estado del negocio o la última actividad relevante.
+- **Avatares:** Foto redonda junto al nombre en todas las tarjetas (decisión del 2026-12-23; antes estaban desactivados). Los contactos de la demo usan fotos de archivo; los demás, sus iniciales.
+- **Tarjeta de contacto:** como una tarjeta de presentación. La franja lateral lleva el color y el icono de su etapa más avanzada.
+- **Tarjeta de oportunidad:** como un ticket. Arriba, quién y qué; en el talón, el monto y las acciones.
+- **Color por etapa:** se vuelve más intenso a medida que avanza la venta (`stageFill` en `src/features/deals/stages.ts`). Ganada es rosa y Perdida, gris.
+- **Botones en tarjetas:** 44 px al tacto; más pequeños solo con ratón.
 
 ## Accesibilidad
 - Modo claro diseñado con WCAG AAA (alto contraste).

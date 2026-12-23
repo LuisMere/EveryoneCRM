@@ -18,6 +18,7 @@ Campos de un contacto (confirmados): `name` (obligatorio), `company`, `email`, `
 - **Event-driven:** Cuando el usuario guarde un contacto válido, el sistema lo persistirá en `public.contacts` con `owner_id` del usuario y lo mostrará en la lista.
 - **Event-driven:** Cuando el usuario guarde cambios válidos de un contacto existente, el sistema actualizará ese contacto y reflejará los cambios en la lista.
 - **Ubiquitous:** Cada contacto de la lista mostrará las etapas en que tiene oportunidades. (Añadido con el rediseño, 2026-12-23.)
+- **Ubiquitous:** Cada contacto mostrará una foto de ejemplo si es de la demo, o sus iniciales si no lo es. (Añadido el 2026-12-23.)
 - **State-driven:** Mientras se cargan los contactos, la vista mostrará un estado de carga accesible.
 - **State-driven:** Cuando el usuario no tenga contactos, la vista mostrará un estado vacío con invitación a crear el primero.
 - **Unwanted event:** Si falla la carga, creación o edición, el sistema mostrará un error en español y conservará los datos del formulario para reintentar.

@@ -1,30 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useEffect, useOptimistic, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import { Icon } from "@/components/ui/icon";
+import { EmptySection, Section } from "@/components/ui/section";
 import { Toast, type Notice } from "@/components/ui/toast";
 import { localDay } from "@/lib/dates";
 import { deleteActivity } from "../../activities/actions";
 import { ActivityFormDialog } from "../../activities/components/activity-form-dialog";
 import { activityLabel, type Activity } from "../../activities/types";
 import { formatAmount } from "../../deals/amount";
+import { CloseDate } from "../../deals/components/close-date";
 import { StagePill } from "../../deals/components/stage-pill";
-import { deleteTask, setTaskCompletion } from "../../tasks/actions";
+import { deleteTask } from "../../tasks/actions";
 import { TaskFormDialog } from "../../tasks/components/task-form-dialog";
 import { TaskItem } from "../../tasks/components/task-item";
-import { completeTask, pendingTasks } from "../../tasks/pending";
+import { useTaskCompletion } from "../../tasks/components/use-task-completion";
+import { pendingTasks } from "../../tasks/pending";
 import type { Task } from "../../tasks/types";
 import { buildHistory } from "../history";
+import type { Tag } from "../tags";
 import type { ContactDetail } from "../types";
+import { Avatar } from "./avatar";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { ContactLink } from "./contact-link";
-import { ContactSection, EmptySection } from "./contact-section";
 import { DeleteContactDialog } from "./delete-contact-dialog";
 import { HistoryItem } from "./history-item";
+import { TagList } from "./tag-list";
 
 type OpenDialog =
   | { type: "edit-contact" | "delete-contact" }
@@ -37,12 +42,17 @@ type OpenDialog =
 const panelButtonClass =
   "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white/15 px-4 font-semibold transition-colors duration-150 hover:bg-white/25";
 
-export function ContactDetailView({ contact }: { contact: ContactDetail }) {
+type Props = {
+  contact: ContactDetail;
+  /** Every tag of the user, for the form. */
+  tags: Tag[];
+};
+
+export function ContactDetailView({ contact, tags }: Props) {
   const { id, name, company, phone, email, notes, deals, activities } = contact;
-  // Shows a change at once. If saving fails, React goes back to `contact.tasks`.
-  const [tasks, showCompletion] = useOptimistic(contact.tasks, completeTask);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [notice, setNotice] = useState<Notice>(null);
+  const { tasks, setCompletion: changeCompletion } = useTaskCompletion(contact.tasks, setNotice);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const tasksRef = useRef<HTMLHeadingElement>(null);
   const historyRef = useRef<HTMLHeadingElement>(null);
@@ -73,28 +83,7 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
   }
 
   function setCompletion(task: Task, completedOn: string | null) {
-    const change = { id: task.id, completedOn };
-    setNotice(null);
-    startTransition(async () => {
-      showCompletion(change);
-      let error: string | null = null;
-      try {
-        const result = await setTaskCompletion(change);
-        if (!result.ok) error = result.error;
-      } catch {
-        error = "No se pudo cambiar la tarea. Revisa tu conexión; volvió a su lugar.";
-      }
-      startTransition(() => {
-        setNotice(
-          error
-            ? { kind: "error", text: error }
-            : {
-                kind: "success",
-                text: completedOn ? "Tarea hecha. Está en el historial." : "La tarea volvió a pendientes.",
-              },
-        );
-      });
-    });
+    changeCompletion(task, completedOn);
     // The item moves to the other section, so its button disappears.
     (completedOn ? tasksRef : historyRef).current?.focus();
   }
@@ -109,15 +98,19 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
         Contactos
       </Link>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1
-            ref={titleRef}
-            tabIndex={-1}
-            className="text-4xl font-bold tracking-tight wrap-anywhere focus-visible:outline-none"
-          >
-            {name}
-          </h1>
-          {company && <p className="mt-1 text-lg text-ink-muted wrap-anywhere">{company}</p>}
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar person={contact} className="size-18 text-2xl shadow-card ring-3 ring-surface sm:size-22" />
+          <div className="min-w-0">
+            <h1
+              ref={titleRef}
+              tabIndex={-1}
+              className="text-3xl font-bold tracking-tight wrap-anywhere focus-visible:outline-none sm:text-4xl"
+            >
+              {name}
+            </h1>
+            {company && <p className="mt-1 text-lg text-ink-muted wrap-anywhere">{company}</p>}
+            <TagList tags={contact.tags} className="mt-2" />
+          </div>
         </div>
         <Button className="w-full sm:w-auto" onClick={() => open({ type: "activity" })}>
           <Icon name="plus" />
@@ -133,6 +126,7 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
           className="on-panel bg-panel rounded-panel p-5 text-white shadow-card lg:mt-6"
         >
           {phone && <ContactLink kind="phone" value={phone} onPanel />}
+          {phone && <ContactLink kind="whatsapp" value={phone} onPanel />}
           {email && <ContactLink kind="email" value={email} onPanel />}
           {notes && (
             <p className="mt-3 rounded-[18px] bg-white/10 px-4 py-3 wrap-anywhere whitespace-pre-line first:mt-0">
@@ -150,7 +144,7 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
           </div>
         </section>
 
-        <ContactSection
+        <Section
           icon="task"
           title="Tareas pendientes"
           headingRef={tasksRef}
@@ -174,9 +168,9 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
             <Icon name="plus" />
             Nueva tarea
           </Button>
-        </ContactSection>
+        </Section>
 
-        <ContactSection
+        <Section
           icon="history"
           title="Historial"
           headingRef={historyRef}
@@ -201,9 +195,9 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
               ))}
             </ul>
           )}
-        </ContactSection>
+        </Section>
 
-        <ContactSection icon="board" title="Oportunidades" className="self-start">
+        <Section icon="board" title="Oportunidades" className="self-start">
           {deals.length === 0 ? (
             <EmptySection>Sin oportunidades con este contacto.</EmptySection>
           ) : (
@@ -219,16 +213,18 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
                     )}
                     <StagePill stage={deal.stage} />
                   </p>
+                  {deal.expectedCloseOn && <CloseDate stage={deal.stage} date={deal.expectedCloseOn} />}
                 </li>
               ))}
             </ul>
           )}
-        </ContactSection>
+        </Section>
       </div>
 
       {dialog?.type === "edit-contact" && (
         <ContactFormDialog
           contact={contact}
+          tags={tags}
           onClose={() => setDialog(null)}
           onSaved={() => finish("Cambios guardados.")}
         />
@@ -268,7 +264,7 @@ export function ContactDetailView({ contact }: { contact: ContactDetail }) {
       )}
       {dialog?.type === "task" && (
         <TaskFormDialog
-          contactId={id}
+          contact={id}
           task={dialog.task}
           onClose={() => setDialog(null)}
           onDelete={() => dialog.task && setDialog({ type: "delete-task", task: dialog.task })}

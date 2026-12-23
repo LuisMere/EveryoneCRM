@@ -1,5 +1,6 @@
 "use client";
 
+/** `label` is only visible on large screens. */
 type ThemeToggleProps = { className?: string; label?: string };
 
 export function ThemeToggle({ className = "size-11 hover:bg-surface", label }: ThemeToggleProps) {
@@ -29,7 +30,7 @@ export function ThemeToggle({ className = "size-11 hover:bg-surface", label }: T
         <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
         <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />
       </svg>
-      {label}
+      {label && <span className="hidden md:block">{label}</span>}
     </button>
   );
 }

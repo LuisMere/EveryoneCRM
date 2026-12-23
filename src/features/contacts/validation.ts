@@ -1,3 +1,4 @@
+import { validateTags } from "./tags";
 import type { ContactFieldErrors, ContactInput } from "./types";
 
 type ValidationResult =
@@ -13,9 +14,13 @@ export function validateContactInput(input: unknown): ValidationResult {
   const raw = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
   const name = toText(raw.name);
 
-  if (!name) {
-    return { ok: false, fieldErrors: { name: "Escribe el nombre del contacto." } };
-  }
+  const tags = validateTags(raw.tags);
+
+  const fieldErrors: ContactFieldErrors = {};
+  if (!name) fieldErrors.name = "Escribe el nombre del contacto.";
+  if (!tags.ok) fieldErrors.tags = tags.error;
+  // Repeats the checks so TypeScript knows the final types.
+  if (!name || !tags.ok) return { ok: false, fieldErrors };
 
   return {
     ok: true,
@@ -25,6 +30,7 @@ export function validateContactInput(input: unknown): ValidationResult {
       email: toText(raw.email) || null,
       phone: toText(raw.phone) || null,
       notes: toText(raw.notes) || null,
+      tags: tags.names,
     },
   };
 }

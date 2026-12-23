@@ -16,8 +16,21 @@ describe("validateContactInput", () => {
       validateContactInput({ name: "  Ana  ", company: " Acme ", email: " ", phone: "", notes: undefined }),
     ).toEqual({
       ok: true,
-      data: { name: "Ana", company: "Acme", email: null, phone: null, notes: null },
+      data: { name: "Ana", company: "Acme", email: null, phone: null, notes: null, tags: [] },
     });
+  });
+
+  it("trims tags, joins the ones that are the same and limits their length", () => {
+    const result = validateContactInput({ name: "Ana", tags: [" Mayorista ", "mayorísta", "Zona Norte"] });
+    expect(result.ok && result.data.tags).toEqual(["Mayorista", "Zona Norte"]);
+
+    for (const tags of ["text", [""], [5], ["x".repeat(31)]]) {
+      expect(validateContactInput({ name: "Ana", tags })).toEqual({
+        ok: false,
+        fieldErrors: { tags: expect.any(String) },
+      });
+    }
+    expect(validateContactInput({ name: "Ana", tags: ["😀".repeat(30)] }).ok).toBe(true);
   });
 
   it("drops unknown fields such as owner_id", () => {

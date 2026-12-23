@@ -1,13 +1,13 @@
 import { AppFrame } from "@/components/ui/app-frame";
-import { Icon } from "@/components/ui/icon";
 import { SiteHeader } from "@/components/ui/site-header";
+import { Avatar } from "@/features/contacts/components/avatar";
 import { PipelineSummary } from "@/features/deals/components/pipeline-summary";
-import { StagePill } from "@/features/deals/components/stage-pill";
 import { formatAmount } from "@/features/deals/amount";
+import { stageLabel } from "@/features/deals/stages";
 import { demoContacts } from "@/features/demo/seed-data";
 import { StartDemoButton } from "@/features/demo/start-demo-button";
 
-const demoDeals = demoContacts.map(({ deal }) => deal);
+const demoDeals = demoContacts.flatMap(({ deals }) => deals);
 
 export default function Home() {
   return (
@@ -30,22 +30,21 @@ export default function Home() {
 
         <figure>
           <PipelineSummary deals={demoDeals} />
-          <ul className="mt-11 grid gap-x-4 gap-y-11 sm:grid-cols-3">
-            {demoContacts.slice(0, 3).map(({ key, name, company, deal }) => (
-              <li
-                key={key}
-                className="relative rounded-card bg-surface px-5 pt-10 pb-5 text-center shadow-card"
-              >
-                <span className="bg-panel absolute -top-7 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-[18px] text-white shadow-card">
-                  <Icon name={deal.stage} className="size-6" />
-                </span>
-                <p className="text-lg font-semibold">{deal.title}</p>
-                <p className="text-ink-muted">
-                  {name}, {company}
-                </p>
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <span className="text-lg font-bold tabular-nums">{formatAmount(deal.amount)}</span>
-                  <StagePill stage={deal.stage} />
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {demoContacts.slice(0, 4).map(({ key, name, company, email, deals: [deal] }) => (
+              <li key={key} className="flex flex-col drop-shadow-md">
+                <div className="ticket-top flex flex-1 items-start gap-3 rounded-t-card bg-surface p-3.5">
+                  <Avatar person={{ name, email }} className="size-13 text-lg" />
+                  <div className="min-w-0">
+                    <p className="font-semibold">{deal.title}</p>
+                    <p className="text-sm text-ink-muted">
+                      {name}, {company}
+                    </p>
+                  </div>
+                </div>
+                <div className="ticket-stub flex items-center justify-between gap-2 rounded-b-card bg-tint px-3.5 py-2.5 text-tint-ink">
+                  <span className="font-bold tabular-nums">{formatAmount(deal.amount)}</span>
+                  <span className="text-sm font-medium">{stageLabel(deal.stage)}</span>
                 </div>
               </li>
             ))}
