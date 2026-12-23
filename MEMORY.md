@@ -1,5 +1,6 @@
 ## Estado actual
 Spec 001 (contactos y base) terminada y verificada con Supabase real. Detalle en `specs/001-contactos/tasks.md`.
+Spec 002 (tablero) terminada y verificada con Supabase real. Detalle en `specs/002-tablero/tasks.md`.
 
 ## Decisiones
 - Next.js 16 (App Router) + Supabase SSR.
@@ -9,6 +10,8 @@ Spec 001 (contactos y base) terminada y verificada con Supabase real. Detalle en
 - La portada no redirige si hay sesión: RF-1 pide que "Probar demo" la reutilice, y así se puede reintentar un sembrado fallido.
 - Sembrado demo: ids estables por usuario y marca `demo_seeded` en `user_metadata` (no se usa para autorizar).
 - Los botones usan índigos más oscuros que #6366F1, porque el texto blanco sobre ese color no llega a contraste AA.
+- Mover oportunidades pasa por la función SQL `move_deal` (todo o nada). `board.ts` sigue la misma regla de orden: si cambia una, cambia la otra.
+- Montos solo en dólares. Se validan en la app y en la base (nunca negativos).
 
 ## Herramientas
 - Claude Code lee `.mcp.json`; opencode lee `opencode.json`. Si cambias un MCP, cambia ambos.
@@ -16,6 +19,6 @@ Spec 001 (contactos y base) terminada y verificada con Supabase real. Detalle en
   `New-Item -ItemType Directory -Force .claude; New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)`
 
 ## Pendiente
-1. Escribir y aprobar la spec 002 (tablero Kanban).
+1. Escribir y aprobar la spec 003 (actividades y tareas).
 2. CAPTCHA desactivado en Supabase durante el desarrollo (2026-12-23). Integrarlo y reactivarlo antes de publicar.
 3. La migración inicial se aplicó a mano y no consta en el historial de Supabase; tenerlo en cuenta antes de usar `supabase db push`.

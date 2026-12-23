@@ -1,16 +1,8 @@
-import { io } from "next/cache";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireSession } from "@/lib/supabase/session";
 import type { Contact } from "./types";
 
 export async function listContacts(): Promise<Contact[]> {
-  // Supabase reads the clock to check the session, so this must run at request time.
-  await io();
-  const supabase = await createClient();
-
-  const { data: session, error: sessionError } = await supabase.auth.getClaims();
-  if (sessionError) throw sessionError;
-  if (!session) redirect("/");
+  const supabase = await requireSession();
 
   const { data, error } = await supabase
     .from("contacts")

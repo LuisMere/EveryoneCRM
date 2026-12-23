@@ -56,3 +56,13 @@ export function TextAreaField({
     </div>
   );
 }
+
+export function SelectField({ label, name, error, ...props }: FieldProps & ComponentProps<"select">) {
+  return (
+    <div>
+      <Label label={label} name={name} required={props.required} />
+      <select {...props} {...describe(name, error)} className={`min-h-11 ${controlClass}`} />
+      <FieldError name={name} error={error} />
+    </div>
+  );
+}

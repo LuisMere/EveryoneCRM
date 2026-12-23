@@ -64,5 +64,5 @@ export async function startDemo(): Promise<{ error: string }> {
     return { error: "No se pudieron preparar los datos de ejemplo. Inténtalo de nuevo." };
   }
 
-  redirect("/contacts");
+  redirect("/board");
 }

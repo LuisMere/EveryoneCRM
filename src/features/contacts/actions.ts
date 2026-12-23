@@ -1,17 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
 import type { ActionResult, ContactInput } from "./types";
 import { isUuid, validateContactInput } from "./validation";
 
-const SESSION_EXPIRED = "Tu sesión terminó. Vuelve al inicio para entrar de nuevo.";
 const NOT_FOUND = "Este contacto ya no existe. Actualiza la página para ver la lista al día.";
 
-async function getSession() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return { supabase, userId: data?.claims.sub };
+// Contacts also appear on the board cards.
+function revalidateContacts() {
+  revalidatePath("/contacts");
+  revalidatePath("/board");
 }
 
 export async function createContact(input: ContactInput): Promise<ActionResult> {
@@ -29,7 +28,7 @@ export async function createContact(input: ContactInput): Promise<ActionResult> 
     return { ok: false, error: "No se pudo guardar el contacto. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/contacts");
+  revalidateContacts();
   return { ok: true };
 }
 
@@ -56,7 +55,7 @@ export async function updateContact(id: string, input: ContactInput): Promise<Ac
   }
   if (data.length === 0) return { ok: false, error: NOT_FOUND };
 
-  revalidatePath("/contacts");
+  revalidateContacts();
   return { ok: true };
 }
 
@@ -72,6 +71,6 @@ export async function deleteContact(id: string): Promise<ActionResult> {
     return { ok: false, error: "No se pudo eliminar el contacto. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/contacts");
+  revalidateContacts();
   return { ok: true };
 }
