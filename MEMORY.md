@@ -11,6 +11,7 @@ Spec 004 (Hoy, WhatsApp, fecha de cierre, calendario, etiquetas y duplicados) te
 - Eliminación en cascada en Postgres para contactos y sus dependencias.
 - La portada no redirige si hay sesión: RF-1 pide que "Probar demo" la reutilice, y así se puede reintentar un sembrado fallido.
 - Sembrado demo: ids estables por usuario y marca `demo_seeded` en `user_metadata` (no se usa para autorizar).
+- La demo se reinicia en cada visita (decisión del usuario, 2026-12-23): `src/features/demo/visit.ts` detecta si seguía abierta en alguna pestaña. Solo sesiones anónimas; al crear el registro (spec 005) hay que decidir qué pasa con los datos de quien se registra desde la demo.
 - Los botones usan índigos más oscuros que #6366F1, porque el texto blanco sobre ese color no llega a contraste AA.
 - Mover oportunidades pasa por la función SQL `move_deal` (todo o nada). `board.ts` sigue la misma regla de orden: si cambia una, cambia la otra.
 - Montos solo en dólares. Se validan en la app y en la base (nunca negativos).

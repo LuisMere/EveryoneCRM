@@ -136,7 +136,7 @@ Propuestas en el borrador y confirmadas al aprobar:
 - Al filtrar por varias etiquetas, el contacto debe tenerlas todas.
 - Compartir solo el nombre cuenta como posible duplicado, y se puede descartar la pareja si son personas distintas.
 - Los contactos de ejemplo tendrán teléfonos ficticios de diez dígitos, para que se vea el botón de WhatsApp. También tendrán etiquetas y fechas de cierre, para que la demo muestre las funciones nuevas (añadido al programar).
-- La demo tiene 14 contactos con foto y 22 oportunidades en las seis etapas (pedido por el usuario después de aprobar).
+- La demo tiene 9 contactos con foto y 25 oportunidades en las seis etapas (pedido por el usuario después de aprobar).
 
 ## 7. Criterios de aceptación
 

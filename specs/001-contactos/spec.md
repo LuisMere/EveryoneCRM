@@ -11,6 +11,9 @@ Campos de un contacto (confirmados): `name` (obligatorio), `company`, `email`, `
 - **Event-driven:** Cuando el usuario pulse "Probar demo" sin sesión activa, el sistema creará una sesión anónima en Supabase Auth.
 - **Event-driven:** Cuando el usuario pulse "Probar demo" con una sesión ya activa, el sistema reutilizará esa sesión y no creará otra.
 - **Event-driven:** Cuando se inicie una sesión demo sin datos previos, el sistema sembrará datos ficticios propios de ese usuario: contactos con oportunidades, actividades y tareas asociadas, suficientes para alimentar las vistas posteriores.
+- **Event-driven:** Cuando el usuario cierre la demo y vuelva a entrar, el sistema borrará sus cambios y empezará con los ejemplos originales. (Añadido el 2026-12-23.)
+- **State-driven:** Mientras la demo siga abierta en alguna pestaña, los cambios se conservarán, también al recargar. (Añadido el 2026-12-23.)
+- **Ubiquitous:** El reinicio solo afectará a sesiones anónimas, nunca a cuentas registradas. (Añadido el 2026-12-23.)
 - **State-driven:** Mientras se inicia la demo, el botón mostrará estado pendiente y no aceptará dobles pulsaciones.
 - **Unwanted event:** Si falla la creación de sesión o el sembrado, el sistema mostrará un error en español y permitirá reintentar sin duplicar los datos ya creados.
 

@@ -5,12 +5,18 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { localDay } from "@/lib/dates";
 import { startDemo } from "./actions";
+import { endVisit, isNewVisit, startVisit } from "./visit";
 
 async function submit() {
+  const isNew = await isNewVisit();
+  startVisit();
   try {
-    return await startDemo(localDay(new Date()));
+    const result = await startDemo(localDay(new Date()), isNew);
+    if (isNew) endVisit();
+    return result;
   } catch (error) {
     unstable_rethrow(error); // Lets the redirect through.
+    if (isNew) endVisit();
     return { error: "No se pudo iniciar la demo. Revisa tu conexión e inténtalo de nuevo." };
   }
 }

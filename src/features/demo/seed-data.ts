@@ -48,6 +48,7 @@ export const demoContacts: DemoContact[] = [
     deals: [
       { title: "Estanterías para bodega", amount: 1150, stage: "contacted", closesInDays: 9 },
       { title: "Carretillas de carga", amount: 640, stage: "won", closesInDays: -12 },
+      { title: "Pintura para fachada", amount: 420, stage: "new", closesInDays: 13 },
     ],
     activities: [
       { type: "email", description: "Recibió el catálogo de estanterías.", daysAgo: 2 },
@@ -65,6 +66,7 @@ export const demoContacts: DemoContact[] = [
     tags: ["Zona Norte"],
     deals: [
       { title: "Mesa de exploración", amount: 890, stage: "negotiation", closesInDays: -2 },
+      { title: "Jaulas de recuperación", amount: 2100, stage: "contacted", closesInDays: 15 },
     ],
     activities: [
       { type: "meeting", description: "Visitó la tienda y comparó dos modelos.", daysAgo: 4 },
@@ -82,6 +84,7 @@ export const demoContacts: DemoContact[] = [
     deals: [
       { title: "Equipo para segundo local", amount: 5200, stage: "new", closesInDays: 20 },
       { title: "Molino de café", amount: 980, stage: "negotiation", closesInDays: 4 },
+      { title: "Mesas para terraza", amount: 1600, stage: "proposal", closesInDays: 9 },
     ],
     activities: [
       { type: "note", description: "Llegó recomendado por otro cliente.", daysAgo: 3 },
@@ -98,6 +101,7 @@ export const demoContacts: DemoContact[] = [
     tags: ["Recomendado"],
     deals: [
       { title: "Iluminación del estudio", amount: 760, stage: "won", closesInDays: -6 },
+      { title: "Caballetes plegables", amount: 310, stage: "new", closesInDays: 10 },
     ],
     activities: [
       { type: "call", description: "Confirmó que la instalación quedó bien.", daysAgo: 6 },
@@ -115,28 +119,13 @@ export const demoContacts: DemoContact[] = [
     deals: [
       { title: "Colchonetas y bloques", amount: 540, stage: "proposal", closesInDays: 5 },
       { title: "Espejos para el salón", amount: 1320, stage: "contacted", closesInDays: 16 },
+      { title: "Equipo de sonido", amount: 890, stage: "new", closesInDays: 28 },
+      { title: "Alfombra acústica", amount: 650, stage: "lost", closesInDays: -7 },
     ],
     activities: [
       { type: "email", description: "Pidió ver los colores disponibles.", daysAgo: 1 },
     ],
     tasks: [{ title: "Mandar fotos de los colores", dueInDays: 0 }],
-  },
-  {
-    key: "andres",
-    name: "Andrés Villalba",
-    company: "Taller Dos Ruedas",
-    email: "andres@example.com",
-    phone: "809-555-0107",
-    notes: null,
-    tags: ["Zona Norte"],
-    deals: [
-      { title: "Elevador para motos", amount: 1980, stage: "negotiation", closesInDays: 0 },
-    ],
-    activities: [
-      { type: "call", description: "Acepta el precio si se entrega este mes.", daysAgo: 1 },
-      { type: "meeting", description: "Midió el espacio del taller.", daysAgo: 9 },
-    ],
-    tasks: [{ title: "Confirmar la fecha de entrega", dueInDays: 0 }],
   },
   {
     key: "yesenia",
@@ -149,6 +138,7 @@ export const demoContacts: DemoContact[] = [
     deals: [
       { title: "Sillas de corte", amount: 2750, stage: "proposal", closesInDays: 7 },
       { title: "Lavacabezas", amount: 1100, stage: "new", closesInDays: 25 },
+      { title: "Secadores de pie", amount: 920, stage: "negotiation", closesInDays: 0 },
     ],
     activities: [
       { type: "meeting", description: "Probó dos sillas y prefiere la negra.", daysAgo: 3 },
@@ -166,77 +156,12 @@ export const demoContacts: DemoContact[] = [
     deals: [
       { title: "Mobiliario de recepción", amount: 3600, stage: "negotiation", closesInDays: 6 },
       { title: "Sillas de espera", amount: 870, stage: "won", closesInDays: -20 },
+      { title: "Lámparas de trabajo", amount: 1680, stage: "new", closesInDays: 17 },
     ],
     activities: [
       { type: "email", description: "Envió los planos de la recepción.", daysAgo: 2 },
     ],
     tasks: [{ title: "Revisar los planos de la recepción", dueInDays: 4 }],
-  },
-  {
-    key: "lucia",
-    name: "Lucía Ferrer",
-    company: "Flores del Parque",
-    email: "lucia@example.com",
-    phone: "809-555-0110",
-    notes: null,
-    tags: ["Zona Colonial"],
-    deals: [
-      { title: "Cámara fría para flores", amount: 4100, stage: "contacted", closesInDays: 14 },
-    ],
-    activities: [
-      { type: "call", description: "Quiere saber cuánta luz consume.", daysAgo: 5 },
-    ],
-    tasks: [{ title: "Averiguar el consumo de la cámara", dueInDays: -2 }],
-  },
-  {
-    key: "wilson",
-    name: "Wilson Peña",
-    company: "Gimnasio Impulso",
-    email: "wilson@example.com",
-    phone: "809-555-0111",
-    notes: "Entrena temprano: mejor llamar después de las 11.",
-    tags: ["Mayorista", "Recomendado"],
-    deals: [
-      { title: "Bancos y mancuernas", amount: 6300, stage: "proposal", closesInDays: 12 },
-    ],
-    activities: [
-      { type: "meeting", description: "Recorrimos el local nuevo.", daysAgo: 2 },
-      { type: "call", description: "Preguntó si se puede pagar en dos partes.", daysAgo: 1 },
-    ],
-    tasks: [{ title: "Proponer un plan de dos pagos", dueInDays: 1 }],
-  },
-  {
-    key: "marta",
-    name: "Marta Quiroga",
-    company: "Librería Punto y Aparte",
-    email: "marta@example.com",
-    phone: "809-555-0112",
-    notes: null,
-    tags: ["Zona Colonial"],
-    deals: [
-      { title: "Mesas de lectura", amount: 1240, stage: "lost", closesInDays: -9 },
-      { title: "Exhibidor giratorio", amount: 390, stage: "new", closesInDays: 11 },
-    ],
-    activities: [
-      { type: "note", description: "Las mesas quedaron fuera de su presupuesto.", daysAgo: 9 },
-    ],
-    tasks: [{ title: "Ofrecer el exhibidor giratorio", dueInDays: 5 }],
-  },
-  {
-    key: "julian",
-    name: "Julián Mercado",
-    company: "Estudio Fotográfico Claro",
-    email: "julian@example.com",
-    phone: "809-555-0113",
-    notes: null,
-    tags: ["Recomendado"],
-    deals: [
-      { title: "Fondos y soportes", amount: 720, stage: "contacted", closesInDays: 8 },
-    ],
-    activities: [
-      { type: "email", description: "Preguntó por el tiempo de entrega.", daysAgo: 3 },
-    ],
-    tasks: [{ title: "Responder sobre la entrega", dueInDays: 6 }],
   },
   {
     key: "oscar",
@@ -249,6 +174,7 @@ export const demoContacts: DemoContact[] = [
     deals: [
       { title: "Sillón de barbero", amount: 1450, stage: "won", closesInDays: -3 },
       { title: "Letrero luminoso", amount: 480, stage: "lost", closesInDays: -15 },
+      { title: "Espejos con luz", amount: 780, stage: "contacted", closesInDays: 19 },
     ],
     activities: [
       { type: "meeting", description: "Recogió el sillón y quedó contento.", daysAgo: 3 },

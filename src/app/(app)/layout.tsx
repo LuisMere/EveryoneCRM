@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { AppFrame } from "@/components/ui/app-frame";
 import { MainNav, NavBar } from "@/components/ui/main-nav";
+import { DemoVisit } from "@/features/demo/demo-visit";
 
 /** Frame and navigation shared by every section that needs a session. */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AppFrame>
+      <Suspense fallback={null}>
+        <DemoVisit />
+      </Suspense>
       <div className="flex-1 md:flex md:gap-5 md:p-3">
         {/* The path of a contact is unknown until someone opens it. */}
         <Suspense fallback={<NavBar />}>

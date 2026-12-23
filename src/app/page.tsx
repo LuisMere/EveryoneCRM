@@ -24,7 +24,7 @@ export default function Home() {
               escribir unas letras.
             </p>
             <StartDemoButton />
-            <p className="mt-3 text-ink-muted">Entras sin registrarte, con datos de ejemplo.</p>
+            <p className="mt-3 text-ink-muted">Entras sin registrarte, con datos de ejemplo. Al cerrarla, tus cambios se borran.</p>
           </div>
         </div>
 
