@@ -1,6 +1,7 @@
 ## Estado actual
 Spec 001 (contactos y base) terminada y verificada con Supabase real. Detalle en `specs/001-contactos/tasks.md`.
 Spec 002 (tablero) terminada y verificada con Supabase real. Detalle en `specs/002-tablero/tasks.md`.
+Spec 003 (actividades y tareas) terminada y verificada con Supabase real. Detalle en `specs/003-actividades-tareas/tasks.md`.
 
 ## Decisiones
 - Next.js 16 (App Router) + Supabase SSR.
@@ -14,6 +15,8 @@ Spec 002 (tablero) terminada y verificada con Supabase real. Detalle en `specs/0
 - Montos solo en dólares. Se validan en la app y en la base (nunca negativos).
 - Diseño rehecho (2026-12-23) a partir de las dos imágenes de `docs/design/`: marco lavanda, barra lateral índigo (abajo en el celular), resumen con monto por etapa, tarjeta rosa de ganado e iconos por etapa. Sin fotos ni avatares, como pide `design.md`; cada contacto muestra las etapas de sus oportunidades.
 - Los colores nuevos son variables en `globals.css`; `bg-panel` y `bg-pink-panel` son los dos fondos con degradado.
+- Fechas de tareas y actividades: texto `AAAA-MM-DD` sin hora (`src/lib/dates.ts`). "Hoy" siempre es el día del navegador (`useToday`), nunca el del servidor.
+- Formularios nuevos: usar `FormDialog`; borrados: `ConfirmDeleteDialog`.
 
 ## Herramientas
 - Claude Code lee `.mcp.json`; opencode lee `opencode.json`. Si cambias un MCP, cambia ambos.
@@ -21,6 +24,6 @@ Spec 002 (tablero) terminada y verificada con Supabase real. Detalle en `specs/0
   `New-Item -ItemType Directory -Force .claude; New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)`
 
 ## Pendiente
-1. Escribir y aprobar la spec 003 (actividades y tareas).
+1. Escribir y aprobar la spec 004 (pantalla Hoy: tareas de todos los contactos).
 2. CAPTCHA desactivado en Supabase durante el desarrollo (2026-12-23). Integrarlo y reactivarlo antes de publicar.
 3. La migración inicial se aplicó a mano y no consta en el historial de Supabase; tenerlo en cuenta antes de usar `supabase db push`.

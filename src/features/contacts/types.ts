@@ -1,4 +1,6 @@
+import type { Activity } from "../activities/types";
 import type { DealStage } from "../deals/stages";
+import type { Task } from "../tasks/types";
 
 export type ContactInput = {
   name: string;
@@ -8,10 +10,17 @@ export type ContactInput = {
   notes: string | null;
 };
 
-export type Contact = ContactInput & {
-  id: string;
+export type SavedContact = ContactInput & { id: string };
+
+export type Contact = SavedContact & {
   /** Stages where the contact has deals, in board order. */
   stages: DealStage[];
+};
+
+export type ContactDetail = SavedContact & {
+  deals: { id: string; title: string; amount: number | null; stage: DealStage }[];
+  activities: Activity[];
+  tasks: Task[];
 };
 
 export type ContactFieldErrors = Partial<Record<keyof ContactInput, string>>;

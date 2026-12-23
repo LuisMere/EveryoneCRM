@@ -4,6 +4,7 @@ import { listContacts } from "@/features/contacts/queries";
 
 export const metadata: Metadata = { title: "Contactos | CRM ligero" };
 
-export default async function ContactsPage() {
-  return <ContactsView contacts={await listContacts()} />;
+export default async function ContactsPage({ searchParams }: PageProps<"/contacts">) {
+  const [contacts, { deleted }] = await Promise.all([listContacts(), searchParams]);
+  return <ContactsView contacts={contacts} justDeleted={deleted !== undefined} />;
 }

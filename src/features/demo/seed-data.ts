@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { addDays } from "../../lib/dates";
+import type { ActivityType } from "../activities/types";
 
 type DealStage = "new" | "contacted" | "proposal" | "negotiation" | "won" | "lost";
 
@@ -10,7 +12,7 @@ type DemoContact = {
   phone: string;
   notes: string | null;
   deal: { title: string; amount: number; stage: DealStage };
-  activity: { type: string; description: string };
+  activity: { type: ActivityType; description: string; daysAgo: number };
   task: { title: string; dueInDays: number };
 };
 
@@ -24,7 +26,7 @@ export const demoContacts: DemoContact[] = [
     phone: "555-0101",
     notes: "Prefiere que la llamen antes de las 10.",
     deal: { title: "Horno de convección", amount: 2400, stage: "proposal" },
-    activity: { type: "call", description: "Pidió una cotización con instalación incluida." },
+    activity: { type: "call", description: "Pidió una cotización con instalación incluida.", daysAgo: 1 },
     task: { title: "Enviar la cotización del horno", dueInDays: 0 },
   },
   {
@@ -35,7 +37,7 @@ export const demoContacts: DemoContact[] = [
     phone: "555-0102",
     notes: null,
     deal: { title: "Estanterías para bodega", amount: 1150, stage: "contacted" },
-    activity: { type: "email", description: "Recibió el catálogo de estanterías." },
+    activity: { type: "email", description: "Recibió el catálogo de estanterías.", daysAgo: 2 },
     task: { title: "Llamar para resolver dudas del catálogo", dueInDays: 1 },
   },
   {
@@ -46,7 +48,7 @@ export const demoContacts: DemoContact[] = [
     phone: "555-0103",
     notes: "Decide junto con su socio.",
     deal: { title: "Mesa de exploración", amount: 890, stage: "negotiation" },
-    activity: { type: "meeting", description: "Visitó la tienda y comparó dos modelos." },
+    activity: { type: "meeting", description: "Visitó la tienda y comparó dos modelos.", daysAgo: 4 },
     task: { title: "Confirmar el descuento por pago al contado", dueInDays: -1 },
   },
   {
@@ -57,7 +59,7 @@ export const demoContacts: DemoContact[] = [
     phone: "555-0104",
     notes: "Abre su segundo local en primavera.",
     deal: { title: "Equipo para segundo local", amount: 5200, stage: "new" },
-    activity: { type: "note", description: "Llegó recomendado por otro cliente." },
+    activity: { type: "note", description: "Llegó recomendado por otro cliente.", daysAgo: 3 },
     task: { title: "Agendar la primera visita", dueInDays: 3 },
   },
   {
@@ -68,7 +70,7 @@ export const demoContacts: DemoContact[] = [
     phone: "555-0105",
     notes: null,
     deal: { title: "Iluminación del estudio", amount: 760, stage: "won" },
-    activity: { type: "call", description: "Confirmó que la instalación quedó bien." },
+    activity: { type: "call", description: "Confirmó que la instalación quedó bien.", daysAgo: 6 },
     task: { title: "Preguntar si necesita algo más", dueInDays: 7 },
   },
 ];
@@ -86,13 +88,7 @@ function stableId(ownerId: string, key: string): string {
   ].join("-");
 }
 
-function addDays(date: Date, days: number): string {
-  const result = new Date(date);
-  result.setUTCDate(result.getUTCDate() + days);
-  return result.toISOString().slice(0, 10);
-}
-
-export function buildDemoData(ownerId: string, today: Date) {
+export function buildDemoData(ownerId: string, today: string) {
   const contactId = (key: string) => stableId(ownerId, `contact:${key}`);
   const link = (kind: string, key: string) => ({
     id: stableId(ownerId, `${kind}:${key}`),
@@ -111,7 +107,12 @@ export function buildDemoData(ownerId: string, today: Date) {
       notes,
     })),
     deals: demoContacts.map(({ key, deal }) => ({ ...link("deal", key), ...deal, position: 0 })),
-    activities: demoContacts.map(({ key, activity }) => ({ ...link("activity", key), ...activity })),
+    activities: demoContacts.map(({ key, activity }) => ({
+      ...link("activity", key),
+      type: activity.type,
+      description: activity.description,
+      occurred_on: addDays(today, -activity.daysAgo),
+    })),
     tasks: demoContacts.map(({ key, task }) => ({
       ...link("task", key),
       title: task.title,

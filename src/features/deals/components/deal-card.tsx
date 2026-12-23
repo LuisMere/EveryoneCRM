@@ -1,6 +1,7 @@
 "use client";
 
 import { useSortable } from "@dnd-kit/sortable";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { formatAmount } from "../amount";
@@ -17,7 +18,16 @@ function CardBody({ deal, handle }: { deal: Deal; handle?: ReactNode }) {
         <h3 className="min-w-0 flex-1 font-semibold wrap-anywhere">{deal.title}</h3>
         {handle}
       </div>
-      <p className="mt-1 text-sm wrap-anywhere">{deal.contact.name}</p>
+      <p className="mt-0.5 text-sm wrap-anywhere">
+        <Link
+          href={`/contacts/${deal.contact.id}`}
+          // Otherwise the browser drags the link instead of the card.
+          draggable={false}
+          className="inline-block py-0.5 underline-offset-4 hover:underline"
+        >
+          {deal.contact.name}
+        </Link>
+      </p>
       {deal.contact.company && (
         <p className="text-sm text-ink-muted wrap-anywhere">{deal.contact.company}</p>
       )}

@@ -22,3 +22,6 @@ export async function getSession() {
 }
 
 export const SESSION_EXPIRED = "Tu sesión terminó. Vuelve al inicio para entrar de nuevo.";
+
+/** Postgres code: the row points to something that is gone or belongs to someone else. */
+export const FOREIGN_KEY_VIOLATION = "23503";

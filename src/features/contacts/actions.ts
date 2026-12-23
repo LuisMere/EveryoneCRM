@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
 import type { ActionResult, ContactInput } from "./types";
 import { isUuid, validateContactInput } from "./validation";
@@ -10,6 +11,7 @@ const NOT_FOUND = "Este contacto ya no existe. Actualiza la página para ver la 
 // Contacts also appear on the board cards.
 function revalidateContacts() {
   revalidatePath("/contacts");
+  revalidatePath("/(app)/contacts/[id]", "page");
   revalidatePath("/board");
 }
 
@@ -59,7 +61,8 @@ export async function updateContact(id: string, input: ContactInput): Promise<Ac
   return { ok: true };
 }
 
-export async function deleteContact(id: string): Promise<ActionResult> {
+/** `leavePage` goes to the list, because the page of the contact no longer exists. */
+export async function deleteContact(id: string, leavePage = false): Promise<ActionResult> {
   const { supabase, userId } = await getSession();
   if (!userId) return { ok: false, error: SESSION_EXPIRED };
   if (!isUuid(id)) return { ok: false, error: NOT_FOUND };
@@ -72,5 +75,6 @@ export async function deleteContact(id: string): Promise<ActionResult> {
   }
 
   revalidateContacts();
+  if (leavePage) redirect("/contacts?deleted", "replace");
   return { ok: true };
 }

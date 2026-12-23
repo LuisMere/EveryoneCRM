@@ -25,6 +25,7 @@ El orden es fijo y las etapas no se pueden personalizar.
 - **Event-driven:** Cuando el usuario abra el tablero, el sistema mostrará sus oportunidades agrupadas por etapa y ordenadas por `position`.
 - **Ubiquitous:** Cada tarjeta mostrará el título, el nombre del contacto, su empresa si existe y el monto si existe.
 - **Ubiquitous:** Cada etapa mostrará cuántas oportunidades tiene y la suma de sus montos. Las oportunidades sin monto cuentan, pero no suman.
+- **Ubiquitous:** Sobre las etapas habrá un resumen con el monto y la cantidad de oportunidades abiertas. En escritorio mostrará también el monto de cada etapa abierta y lo ganado. (Añadido con el rediseño, 2026-12-23.)
 - **State-driven:** Mientras se cargan las oportunidades, la vista mostrará un estado de carga accesible.
 - **State-driven:** Cuando una etapa esté vacía, su columna seguirá visible y aceptará tarjetas.
 - **State-driven:** Cuando el usuario tenga contactos pero ninguna oportunidad, la vista lo invitará a crear la primera.

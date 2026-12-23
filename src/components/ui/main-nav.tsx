@@ -13,10 +13,18 @@ const sections = [
 const itemClass =
   "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-[18px] text-xs font-medium transition-colors duration-150 md:min-h-16";
 
-/** A side bar on large screens and a floating bottom bar on small ones. */
 export function MainNav() {
-  const pathname = usePathname();
+  return <NavBar pathname={usePathname()} />;
+}
 
+/** "page" on the section itself, true on the pages inside it. */
+function currentState(href: string, pathname = "") {
+  if (pathname === href) return "page";
+  return pathname.startsWith(`${href}/`) || undefined;
+}
+
+/** A side bar on large screens and a floating bottom bar on small ones. */
+export function NavBar({ pathname }: { pathname?: string }) {
   return (
     <header className="on-panel bg-panel fixed inset-x-4 bottom-3 z-20 rounded-panel p-1.5 text-white shadow-xl md:sticky md:inset-x-auto md:top-8 md:bottom-auto md:flex md:h-[calc(100dvh-4rem)] md:w-[5.25rem] md:shrink-0 md:flex-col md:shadow-none">
       <Link
@@ -37,8 +45,8 @@ export function MainNav() {
               <li key={href} className="flex-1">
                 <Link
                   href={href}
-                  aria-current={pathname === href ? "page" : undefined}
-                  className={`${itemClass} hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-[#3730a3]`}
+                  aria-current={currentState(href, pathname)}
+                  className={`${itemClass} hover:bg-white/15 aria-[current]:bg-white aria-[current]:font-semibold aria-[current]:text-[#3730a3]`}
                 >
                   <Icon name={icon} className="size-6" />
                   {label}

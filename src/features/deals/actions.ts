@@ -2,19 +2,19 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
+import { FOREIGN_KEY_VIOLATION, getSession, SESSION_EXPIRED } from "@/lib/supabase/session";
 import { isUuid } from "../contacts/validation";
 import { isDealStage, type DealStage } from "./stages";
 import type { DealFailure, DealMove, DealResult } from "./types";
 import { validateDealInput } from "./validation";
 
-const FOREIGN_KEY_VIOLATION = "23503";
 const NOT_FOUND = "Esta oportunidad ya no existe. Actualiza la página para ver el tablero al día.";
 
 // Contacts also show the stages of their deals.
 function revalidateDeals() {
   revalidatePath("/board");
   revalidatePath("/contacts");
+  revalidatePath("/(app)/contacts/[id]", "page");
 }
 
 function saveError(action: string, code: string): DealFailure {

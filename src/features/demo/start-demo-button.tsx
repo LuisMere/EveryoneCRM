@@ -3,11 +3,12 @@
 import { unstable_rethrow } from "next/navigation";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { localDay } from "@/lib/dates";
 import { startDemo } from "./actions";
 
 async function submit() {
   try {
-    return await startDemo();
+    return await startDemo(localDay(new Date()));
   } catch (error) {
     unstable_rethrow(error); // Lets the redirect through.
     return { error: "No se pudo iniciar la demo. Revisa tu conexión e inténtalo de nuevo." };

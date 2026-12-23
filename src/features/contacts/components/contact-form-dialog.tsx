@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextAreaField, TextField } from "@/components/ui/field";
 import { createContact, updateContact } from "../actions";
-import type { ActionResult, Contact } from "../types";
+import type { ActionResult, SavedContact } from "../types";
 import { validateContactInput } from "../validation";
 
 type Props = {
   /** Omit it to create a new contact. */
-  contact?: Contact;
+  contact?: SavedContact;
   onClose: () => void;
   onSaved: () => void;
 };

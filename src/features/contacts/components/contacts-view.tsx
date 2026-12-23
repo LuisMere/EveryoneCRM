@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -14,12 +14,29 @@ import { DeleteContactDialog } from "./delete-contact-dialog";
 
 type OpenDialog = { type: "create" } | { type: "edit" | "delete"; contact: Contact } | null;
 
-export function ContactsView({ contacts }: { contacts: Contact[] }) {
+type ContactsViewProps = {
+  contacts: Contact[];
+  /** The user comes from the page of a contact they have just deleted. */
+  justDeleted?: boolean;
+};
+
+export function ContactsView({ contacts, justDeleted = false }: ContactsViewProps) {
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!justDeleted) return;
+    // Waits until the page is ready so screen readers announce the message.
+    const timer = setTimeout(() => {
+      window.history.replaceState(null, "", "/contacts");
+      setNotice({ kind: "success", text: "Contacto eliminado." });
+      headingRef.current?.focus();
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [justDeleted]);
 
   const visible = filterContacts(contacts, query);
   const total = contacts.length === 1 ? "1 contacto" : `${contacts.length} contactos`;

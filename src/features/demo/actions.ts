@@ -2,6 +2,7 @@
 
 import { isAuthSessionMissingError, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
+import { addDays, isDate, utcDay } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { buildDemoData } from "./seed-data";
 
@@ -24,10 +25,10 @@ async function getOrCreateUser(supabase: SupabaseClient): Promise<User | null> {
 }
 
 /** Safe to retry: ids are stable and rows that already exist are skipped. */
-async function seedDemoData(supabase: SupabaseClient, user: User): Promise<boolean> {
+async function seedDemoData(supabase: SupabaseClient, user: User, today: string): Promise<boolean> {
   if (user.user_metadata.demo_seeded) return true;
 
-  const demo = buildDemoData(user.id, new Date());
+  const demo = buildDemoData(user.id, today);
   const demoIds = new Set(demo.contacts.map(({ id }) => id));
 
   const { data: existing, error: readError } = await supabase.from("contacts").select("id");
@@ -54,13 +55,19 @@ async function seedDemoData(supabase: SupabaseClient, user: User): Promise<boole
   return true;
 }
 
-export async function startDemo(): Promise<{ error: string }> {
+/** The browser sends its day. No time zone is more than one day away from UTC. */
+function checkedDay(value: unknown): string {
+  const utc = utcDay(new Date());
+  return isDate(value) && value >= addDays(utc, -1) && value <= addDays(utc, 1) ? value : utc;
+}
+
+export async function startDemo(today: string): Promise<{ error: string }> {
   const supabase = await createClient();
 
   const user = await getOrCreateUser(supabase);
   if (!user) return { error: "No se pudo iniciar la demo. Revisa tu conexión e inténtalo de nuevo." };
 
-  if (!(await seedDemoData(supabase, user))) {
+  if (!(await seedDemoData(supabase, user, checkedDay(today)))) {
     return { error: "No se pudieron preparar los datos de ejemplo. Inténtalo de nuevo." };
   }
 

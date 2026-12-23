@@ -3,7 +3,7 @@ import { isUuid } from "../contacts/validation";
 import { buildDemoData } from "./seed-data";
 
 const owner = "3f2b8c1e-0d4a-4b6e-9a51-7c2d1e0f9b83";
-const today = new Date("2026-12-31T12:00:00Z");
+const today = "2026-12-31";
 const data = buildDemoData(owner, today);
 const allRows = [...data.contacts, ...data.deals, ...data.activities, ...data.tasks];
 
