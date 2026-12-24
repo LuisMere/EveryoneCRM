@@ -38,56 +38,6 @@ El botón "Probar demo" crea una sesión anónima con 9 contactos y 25 oportunid
 | Base de datos y sesiones | Supabase (PostgreSQL y Auth) |
 | Pruebas | Vitest |
 
-## Instalación
-
-### Requisitos
-
-- Node.js 20.9 o superior.
-- Un proyecto de [Supabase](https://supabase.com).
-
-### 1. Descargar el proyecto
-
-```bash
-git clone https://github.com/LuisMere/EveryoneCRM.git
-cd EveryoneCRM
-npm install
-```
-
-### 2. Preparar Supabase
-
-1. En el editor SQL del proyecto, ejecutar los archivos de `supabase/migrations/` uno por uno, en el orden de sus nombres.
-2. En la configuración de Auth, activar el inicio de sesión anónimo, necesario para la demo.
-3. Mantener el CAPTCHA desactivado: la aplicación todavía no lo admite.
-
-### 3. Configurar las variables de entorno
-
-Copiar `.env.example` como `.env.local` y completar los dos valores, disponibles en el panel de Supabase:
-
-| Variable | Contenido |
-| :--- | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Dirección del proyecto |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave publicable |
-
-Las variables que empiezan por `NEXT_PUBLIC_` llegan al navegador, así que nunca deben contener una clave secreta. El archivo `.env.local` no se incluye en el repositorio.
-
-### 4. Iniciar la aplicación
-
-```bash
-npm run dev
-```
-
-La aplicación queda disponible en [http://localhost:3000](http://localhost:3000).
-
-## Comandos
-
-| Comando | Uso |
-| :--- | :--- |
-| `npm run dev` | Inicia el servidor de desarrollo |
-| `npm run build` | Genera la versión de producción |
-| `npm start` | Sirve la versión de producción ya generada |
-| `npm run lint` | Revisa el código con ESLint |
-| `npm test` | Ejecuta las pruebas |
-
 ## Estructura
 
 ```text
@@ -130,7 +80,7 @@ Cada función empieza por una especificación en `specs/`, que se aprueba antes 
 
 Lo siguiente previsto es el registro con correo y contraseña, junto con el CAPTCHA.
 
-Antes de dar por terminado un cambio deben pasar `npm run lint`, `npm test` y `npm run build`.
+Un cambio se da por terminado cuando pasan la revisión del código, las pruebas y la compilación.
 
 ## Créditos
 

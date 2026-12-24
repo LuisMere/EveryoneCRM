@@ -5,6 +5,7 @@ Spec 003 (actividades y tareas) terminada y verificada con Supabase real. Detall
 Spec 004 (Hoy, WhatsApp, fecha de cierre, calendario, etiquetas y duplicados) terminada y verificada con Supabase real. Detalle en `specs/004-hoy-calendario-contactos/tasks.md`.
 
 ## Decisiones
+- `.env.example` se mantiene solo en local, fuera de Git, y el README no lleva instalación ni comandos (decisión del usuario, 2026-12-23).
 - El producto se llama EveryoneCRM en la interfaz (2026-12-23); antes, "CRM ligero". El título de cada página se completa en `src/app/layout.tsx`.
 - Next.js 16 (App Router) + Supabase SSR.
 - RLS estricto por `owner_id = auth.uid()`.
