@@ -18,6 +18,7 @@ Un diseño "amigable pero capaz". La interfaz actúa como un asistente personal,
 
 ## Componentes y Estilo
 - **Tarjetas:** Borde redondeado (16px), sombras sutiles (0 4px 6px -1px rgba(0, 0, 0, 0.1)).
+- **Isla y fondo:** En pantallas medianas y grandes la app es una isla. Detrás, asomando por sus bordes, hay círculos, aros, cuadrados y barras en índigo, rosa y blanco (`src/components/ui/backdrop-shapes.tsx`). Nunca dentro de la isla. En móvil la app ocupa toda la pantalla y no hay figuras. (Pedido por el usuario, 2026-12-23.)
 - **Glassmorphism:** Reservado exclusivamente para componentes flotantes (modales, tooltips) para mantener la limpieza visual.
 - **Avatares:** Foto redonda junto al nombre en todas las tarjetas (decisión del 2026-12-23; antes estaban desactivados). Los contactos de la demo usan fotos de archivo; los demás, sus iniciales.
 - **Tarjeta de contacto:** como una tarjeta de presentación. La franja lateral lleva el color y el icono de su etapa más avanzada.

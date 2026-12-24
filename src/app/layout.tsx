@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CRM ligero",
+  title: { default: "EveryoneCRM", template: "%s | EveryoneCRM" },
   description: "Registra a tus clientes y encuéntralos al instante.",
 };
 

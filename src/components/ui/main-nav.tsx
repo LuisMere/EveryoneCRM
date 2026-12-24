@@ -28,10 +28,10 @@ function currentState(href: string, pathname = "") {
 /** A side bar on large screens and a floating bottom bar on small ones. */
 export function NavBar({ pathname }: { pathname?: string }) {
   return (
-    <header className="on-panel bg-panel fixed inset-x-4 bottom-3 z-20 rounded-panel p-1.5 text-white shadow-xl md:sticky md:inset-x-auto md:top-8 md:bottom-auto md:flex md:h-[calc(100dvh-4rem)] md:w-[5.25rem] md:shrink-0 md:flex-col md:shadow-none">
+    <header className="on-panel bg-panel fixed inset-x-4 bottom-3 z-20 rounded-panel p-1.5 text-white shadow-xl md:sticky md:inset-x-auto md:top-[calc(var(--island-gap)+1.3125rem)] md:bottom-auto md:flex md:h-[calc(100dvh-2*(var(--island-gap)+1.3125rem))] md:w-[5.25rem] md:shrink-0 md:flex-col md:shadow-none">
       <Link
         href="/"
-        aria-label="CRM ligero, inicio"
+        aria-label="EveryoneCRM, inicio"
         className="hidden h-16 items-center justify-center rounded-[18px] md:flex"
       >
         <span aria-hidden="true" className="flex items-end gap-1">

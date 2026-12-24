@@ -7,6 +7,12 @@
   --frame: light-dark(#c5cce4, #070b16);
   --frame-glass: light-dark(#ffffff59, #ffffff0a);
   --frame-line: light-dark(#ffffff99, #ffffff1f);
+  /* Space around the app, where the shapes behind it can be seen. */
+  --island-gap: 0.75rem;
+  --shape-indigo: light-dark(#6366f1, #4f46e5);
+  --shape-soft: light-dark(#a5b4fc, #312e81);
+  --shape-pink: light-dark(#f472b6, #be185d);
+  --shape-pale: light-dark(#ffffff, #475569);
   --canvas: light-dark(#f3f4f6, #111827);
   --surface: light-dark(#ffffff, #1f2937);
   --ink: light-dark(#111827, #f9fafb);
@@ -30,6 +36,19 @@
   --urgent-fill: #9d174d;
 }
 
+/* Below this width the board needs all the space for its six columns. */
+@media (min-width: 82rem) {
+  :root {
+    --island-gap: 1.75rem;
+  }
+}
+
+@media (min-width: 100rem) {
+  :root {
+    --island-gap: 2.5rem;
+  }
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -42,6 +61,10 @@
   --color-frame: var(--frame);
   --color-frame-glass: var(--frame-glass);
   --color-frame-line: var(--frame-line);
+  --color-shape-indigo: var(--shape-indigo);
+  --color-shape-soft: var(--shape-soft);
+  --color-shape-pink: var(--shape-pink);
+  --color-shape-pale: var(--shape-pale);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-ink: var(--ink);

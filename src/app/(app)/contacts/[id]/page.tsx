@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ContactDetailView } from "@/features/contacts/components/contact-detail-view";
 import { getContact } from "@/features/contacts/queries";
 
-export const metadata: Metadata = { title: "Contacto | CRM ligero" };
+export const metadata: Metadata = { title: "Contacto" };
 
 export default async function ContactPage({ params }: PageProps<"/contacts/[id]">) {
   const { id } = await params;

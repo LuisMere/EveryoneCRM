@@ -10,7 +10,7 @@ export function SiteHeader() {
           <span className="h-6 w-1.5 rounded-full bg-brand" />
           <span className="h-4.5 w-1.5 rounded-full bg-[#ec4899]" />
         </span>
-        CRM ligero
+        EveryoneCRM
       </p>
       <ThemeToggle />
     </header>
