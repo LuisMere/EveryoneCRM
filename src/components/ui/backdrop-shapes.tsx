@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { stagger } from "./stagger";
 
 const kinds = {
   circle: "rounded-full bg-current",
@@ -75,11 +76,11 @@ export function BackdropShapes() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden md:block forced-colors:hidden print:hidden"
     >
-      {shapes.map((shape) => (
+      {shapes.map((shape, index) => (
         <span
           key={`${shape.edge}-${shape.at}`}
-          className={`absolute ${kinds[shape.kind]} ${colors[shape.color]}`}
-          style={place(shape)}
+          className={`animate-pop absolute ${kinds[shape.kind]} ${colors[shape.color]}`}
+          style={{ ...stagger(index % 7), ...place(shape) }}
         />
       ))}
     </div>

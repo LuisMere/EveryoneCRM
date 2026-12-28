@@ -35,7 +35,13 @@ Spec 004 (Hoy, WhatsApp, fecha de cierre, calendario, etiquetas y duplicados) te
 - Las skills viven en `.agents/skills/`. `.claude/skills` es un enlace local ignorado por git; en un clon nuevo (PowerShell, desde la raíz):
   `New-Item -ItemType Directory -Force .claude; New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)`
 
-## Pendiente
-1. Elegir la spec 005. Propuesta: registro con correo y contraseña, junto con el CAPTCHA.
-2. CAPTCHA desactivado en Supabase durante el desarrollo (2026-12-23). Integrarlo y reactivarlo antes de publicar.
-3. La migración inicial se aplicó a mano y no consta en el historial de Supabase; tenerlo en cuenta antes de usar `supabase db push`.
+## Próximos pasos
+Orden decidido por el usuario (2026-12-24). Cada uno empieza por su spec y necesita su aprobación antes de programar.
+1. **Demo vacía (spec 005, siguiente).** Además de la demo con datos, ofrecer una sin datos para empezar de cero. Por preguntar: cómo se elige en la portada, si también se reinicia al cerrarla y si se puede pasar de una a otra.
+2. **Login (después).** Propuesta: registro con correo y contraseña, junto con el CAPTCHA, desactivado en Supabase durante el desarrollo (2026-12-23). Por preguntar: qué pasa con los datos de quien se registra desde la demo.
+3. **Despliegue en Vercel (al final).** El CAPTCHA debe estar integrado y reactivado antes de publicar.
+
+## A tener en cuenta
+- La migración inicial se aplicó a mano y no consta en el historial de Supabase: importa antes de usar `supabase db push`.
+- En Supabase quedan usuarios anónimos de prueba. Se pueden borrar, pero solo con permiso del usuario.
+- El aviso de hidratación con `bis_skin_checked` viene de la extensión Urban VPN del navegador, no del código.

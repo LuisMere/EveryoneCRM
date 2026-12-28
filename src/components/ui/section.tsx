@@ -1,22 +1,26 @@
 import { useId, type ReactNode, type Ref } from "react";
 import { Icon, type IconName } from "./icon";
+import { stagger } from "./stagger";
 
 type Props = {
   icon: IconName;
   title: string;
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
+  /** Place in the entrance of the page. */
+  order?: number;
   children: ReactNode;
 };
 
 /** Same shape as a board column: a badge on top of a soft background. */
-export function Section({ icon, title, headingRef, className = "", children }: Props) {
+export function Section({ icon, title, headingRef, className = "", order = 0, children }: Props) {
   const headingId = useId();
 
   return (
     <section
       aria-labelledby={headingId}
-      className={`relative rounded-[22px] bg-well p-2 pt-9 ${className}`}
+      style={stagger(order)}
+      className={`animate-rise relative rounded-[22px] bg-well p-2 pt-9 ${className}`}
     >
       <span className="bg-panel absolute -top-6 left-1/2 grid size-13 -translate-x-1/2 place-items-center rounded-[18px] text-white shadow-card">
         <Icon name={icon} className="size-6" />

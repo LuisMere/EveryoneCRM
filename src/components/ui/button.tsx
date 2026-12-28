@@ -4,6 +4,8 @@ import { Spinner } from "./spinner";
 const variants = {
   primary: "bg-action text-white hover:bg-action-hover",
   secondary: "border border-field-line bg-surface text-ink hover:bg-canvas",
+  /** On an indigo panel. */
+  panel: "bg-white text-[#3730a3] hover:bg-[#e0e7ff]",
   danger: "bg-urgent-fill text-white hover:brightness-90",
 };
 

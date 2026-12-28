@@ -20,7 +20,7 @@ export function Toast({ notice, onClose }: { notice: Notice; onClose: () => void
       <div
         className={
           notice
-            ? "pointer-events-auto flex max-w-lg items-center gap-2 rounded-3xl border border-frame-line bg-surface/90 py-1.5 pr-1.5 pl-5 font-medium shadow-2xl backdrop-blur-xl"
+            ? "animate-rise pointer-events-auto flex max-w-lg items-center gap-2 rounded-3xl border border-frame-line bg-surface/90 py-1.5 pr-1.5 pl-5 font-medium shadow-2xl backdrop-blur-xl"
             : undefined
         }
       >

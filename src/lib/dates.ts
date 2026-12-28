@@ -56,8 +56,14 @@ export function weekday(date: string): number {
 
 /** For example "miércoles 23 de diciembre". */
 export function formatLongDay(date: string): string {
+  const { weekday: name, day, month } = dayParts(date);
+  return `${name} ${day} de ${month}`;
+}
+
+/** The parts of a calendar leaf, for example "lunes", 28 and "diciembre". */
+export function dayParts(date: string): { weekday: string; day: number; month: string } {
   const [, month, day] = date.split("-").map(Number);
-  return `${weekdayNames[weekday(date)]} ${day} de ${monthNames[month - 1]}`;
+  return { weekday: weekdayNames[weekday(date)], day, month: monthNames[month - 1] };
 }
 
 /** For example "Diciembre 2026". */

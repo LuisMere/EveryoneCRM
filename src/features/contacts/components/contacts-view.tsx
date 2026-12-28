@@ -163,10 +163,12 @@ export function ContactsView({ contacts, tags, duplicateCount, justDeleted = fal
               </div>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {visible.map((contact) => (
+                {visible.map((contact, index) => (
                   <ContactCard
                     key={contact.id}
                     contact={contact}
+                    // While searching, the results must appear at once.
+                    order={isFiltering ? undefined : index}
                     onEdit={() => open({ type: "edit", contact })}
                     onDelete={() => open({ type: "delete", contact })}
                   />

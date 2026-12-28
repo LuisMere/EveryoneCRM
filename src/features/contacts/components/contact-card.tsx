@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { compactButton, IconButton, iconButtonClass } from "@/components/ui/icon-button";
+import { stagger } from "@/components/ui/stagger";
 import { StagePill } from "../../deals/components/stage-pill";
 import { leadStage, stageFill } from "../../deals/stages";
 import type { Contact } from "../types";
@@ -9,15 +10,24 @@ import { emailHref, phoneHref } from "./contact-link";
 import { TagList } from "./tag-list";
 import { WhatsAppLink } from "./whatsapp-link";
 
-type Props = { contact: Contact; onEdit: () => void; onDelete: () => void };
+type Props = {
+  contact: Contact;
+  /** Place in the entrance of the list. Without it, the card appears at once. */
+  order?: number;
+  onEdit: () => void;
+  onDelete: () => void;
+};
 
 /** A business card: the side has the color of the contact's stage, as on the board. */
-export function ContactCard({ contact, onEdit, onDelete }: Props) {
+export function ContactCard({ contact, order, onEdit, onDelete }: Props) {
   const { id, name, company, phone, email, notes, stages, tags } = contact;
   const stage = leadStage(stages);
 
   return (
-    <li className="group relative flex overflow-hidden rounded-card bg-surface shadow-card transition-shadow duration-150 hover:shadow-lg">
+    <li
+      style={order === undefined ? undefined : stagger(order)}
+      className={`group relative flex overflow-hidden rounded-card bg-surface shadow-card transition-shadow duration-150 hover:shadow-lg ${order === undefined ? "" : "animate-rise"}`}
+    >
       <div
         className={`flex w-19 shrink-0 flex-col items-center gap-2.5 pt-3.5 pb-3 ${stage ? stageFill[stage] : "bg-well text-ink-muted"}`}
       >

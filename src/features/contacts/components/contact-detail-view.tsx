@@ -99,7 +99,7 @@ export function ContactDetailView({ contact, tags }: Props) {
       </Link>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <Avatar person={contact} className="size-18 text-2xl shadow-card ring-3 ring-surface sm:size-22" />
+          <Avatar eager person={contact} className="size-18 text-2xl shadow-card ring-3 ring-surface sm:size-22" />
           <div className="min-w-0">
             <h1
               ref={titleRef}
@@ -147,6 +147,7 @@ export function ContactDetailView({ contact, tags }: Props) {
         <Section
           icon="task"
           title="Tareas pendientes"
+          order={1}
           headingRef={tasksRef}
           className="lg:row-span-2 lg:mt-6"
         >
@@ -173,6 +174,7 @@ export function ContactDetailView({ contact, tags }: Props) {
         <Section
           icon="history"
           title="Historial"
+          order={2}
           headingRef={historyRef}
           className="lg:row-span-2 lg:mt-6"
         >
@@ -197,7 +199,7 @@ export function ContactDetailView({ contact, tags }: Props) {
           )}
         </Section>
 
-        <Section icon="board" title="Oportunidades" className="self-start">
+        <Section icon="board" title="Oportunidades" order={1} className="self-start">
           {deals.length === 0 ? (
             <EmptySection>Sin oportunidades con este contacto.</EmptySection>
           ) : (

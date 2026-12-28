@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, formatLongDay, weekday } from "../../lib/dates";
 import { countItems, groupByDay, isCalendarDay, monthWeeks, periodTitle, shiftPeriod, weekOf } from "./calendar";
-import { groupToday } from "./today";
+import { dayStops, describeDay, groupToday } from "./today";
 import type { AgendaDeal, AgendaTask } from "./types";
 
 const contact = { id: "c", name: "Ana", phone: null, email: null };
@@ -91,5 +91,43 @@ describe("groupToday", () => {
     expect(ids(groups.done)).toEqual(["done today"]);
     expect(ids(groups.closings)).toEqual(["late", "closes today"]);
     expect(groups.next?.id).toBe("tomorrow");
+  });
+});
+
+describe("dayStops", () => {
+  const tasks = (count: number, name: string) =>
+    Array.from({ length: count }, (_, index) => task(`${name}${index + 1}`, "2026-12-28"));
+  const names = (done: number, pending: number) =>
+    dayStops(tasks(done, "d"), tasks(pending, "p")).map((stop) => stop.task.id);
+
+  it("puts the done tasks first", () => {
+    expect(names(1, 2)).toEqual(["d1", "p1", "p2"]);
+    expect(names(0, 0)).toEqual([]);
+  });
+
+  it("shows six around the next one on a long day", () => {
+    expect(names(0, 9)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6"]);
+    expect(names(4, 5)).toEqual(["d3", "d4", "p1", "p2", "p3", "p4"]);
+    expect(names(8, 1)).toEqual(["d4", "d5", "d6", "d7", "d8", "p1"]);
+  });
+});
+
+describe("describeDay", () => {
+  const day = (overdue: number, due: number, done = 0) => {
+    const some = (count: number) => Array.from({ length: count }, () => task("t", "2026-12-28"));
+    return describeDay({ overdue: some(overdue), due: some(due), done: some(done) });
+  };
+
+  it("says what is left", () => {
+    expect(day(1, 2)).toBe("Te quedan 3 tareas, 1 atrasada");
+    expect(day(2, 1)).toBe("Te quedan 3 tareas, 2 atrasadas");
+    expect(day(0, 1)).toBe("Te queda 1 tarea para hoy");
+    expect(day(1, 0)).toBe("Te queda 1 tarea atrasada");
+    expect(day(2, 0)).toBe("Te quedan 2 tareas atrasadas");
+  });
+
+  it("tells a finished day from an empty one", () => {
+    expect(day(0, 0, 2)).toBe("Terminaste todo por hoy");
+    expect(day(0, 0)).toBe("No tienes tareas para hoy");
   });
 });

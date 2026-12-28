@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import { stagger } from "@/components/ui/stagger";
 import { formatAmount, sumAmounts } from "../amount";
 import { stages, type DealStage } from "../stages";
 
@@ -22,7 +23,7 @@ function StageBars({ deals }: { deals: SummaryDeal[] }) {
 
   return (
     <ul aria-label="Monto por etapa" className="hidden flex-1 gap-2 md:flex lg:gap-4">
-      {totals.map(({ id, label, total }) => (
+      {totals.map(({ id, label, total }, index) => (
         <li key={id} className="flex min-w-0 flex-1 flex-col items-center">
           <span className="text-sm font-semibold tabular-nums">{formatAmount(total)}</span>
           <span
@@ -30,8 +31,8 @@ function StageBars({ deals }: { deals: SummaryDeal[] }) {
             className="mt-2 flex h-20 w-full max-w-14 items-end rounded-t-xl bg-white/10"
           >
             <span
-              className="relative w-full rounded-t-md bg-white/85 transition-[height] duration-300 ease-out"
-              style={{ height: highest > 0 ? `${(total / highest) * 100}%` : 0 }}
+              className="animate-bar relative w-full rounded-t-md bg-white/85 transition-[height] duration-300 ease-out"
+              style={{ ...stagger(index), height: highest > 0 ? `${(total / highest) * 100}%` : 0 }}
             >
               {total > 0 && (
                 <span className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-[#ec4899] ring-2 ring-white" />

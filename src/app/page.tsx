@@ -1,5 +1,6 @@
 import { AppFrame } from "@/components/ui/app-frame";
 import { SiteHeader } from "@/components/ui/site-header";
+import { stagger } from "@/components/ui/stagger";
 import { Avatar } from "@/features/contacts/components/avatar";
 import { PipelineSummary } from "@/features/deals/components/pipeline-summary";
 import { formatAmount } from "@/features/deals/amount";
@@ -15,10 +16,10 @@ export default function Home() {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-12 px-5 pt-6 pb-12 md:px-8">
         <div className="grid items-end gap-8 lg:grid-cols-[1.35fr_1fr]">
-          <h1 className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl">
+          <h1 className="animate-rise text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl">
             Mira en qué va cada venta y muévela hasta cerrarla
           </h1>
-          <div>
+          <div className="animate-rise" style={stagger(1)}>
             <p className="mb-6 text-lg text-ink-muted">
               Guarda a tus clientes, sigue sus compras en un tablero y encuentra a cualquiera con
               escribir unas letras.
@@ -28,11 +29,11 @@ export default function Home() {
           </div>
         </div>
 
-        <figure>
+        <figure className="animate-rise" style={stagger(2)}>
           <PipelineSummary deals={demoDeals} />
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {demoContacts.slice(0, 4).map(({ key, name, company, email, deals: [deal] }) => (
-              <li key={key} className="flex flex-col drop-shadow-md">
+            {demoContacts.slice(0, 4).map(({ key, name, company, email, deals: [deal] }, index) => (
+              <li key={key} style={stagger(index + 4)} className="animate-rise flex flex-col drop-shadow-md">
                 <div className="ticket-top flex flex-1 items-start gap-3 rounded-t-card bg-surface p-3.5">
                   <Avatar person={{ name, email }} className="size-13 text-lg" />
                   <div className="min-w-0">

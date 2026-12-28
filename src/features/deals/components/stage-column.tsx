@@ -3,8 +3,9 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Icon } from "@/components/ui/icon";
+import { stagger } from "@/components/ui/stagger";
 import { formatAmount, sumAmounts } from "../amount";
-import { stageFill, type DealStage } from "../stages";
+import { stageFill, stages, type DealStage } from "../stages";
 import type { Deal } from "../types";
 import { DealCard } from "./deal-card";
 
@@ -35,7 +36,9 @@ export function StageColumn({
     <section
       ref={setNodeRef}
       aria-labelledby={headingId}
-      className={`relative min-w-0 flex-col rounded-[22px] p-2 pt-9 transition-colors duration-150 md:flex md:min-h-80 md:p-1.5 md:pt-9 ${visibleOnMobile ? "flex" : "hidden"} ${isOver ? "bg-line" : "bg-well"}`}
+      // The column enters, not its cards: those are drawn again each time they change stage.
+      style={stagger(stages.findIndex(({ id }) => id === stage))}
+      className={`animate-rise relative min-w-0 flex-col rounded-[22px] p-2 pt-9 transition-colors duration-150 md:flex md:min-h-80 md:p-1.5 md:pt-9 ${visibleOnMobile ? "flex" : "hidden"} ${isOver ? "bg-line" : "bg-well"}`}
     >
       <div className="px-2 pb-3 text-center">
         <span

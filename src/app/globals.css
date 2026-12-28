@@ -139,6 +139,63 @@
   }
 }
 
+/* Entrances. They play once, when the element appears, and leave no transform behind.
+   --i is the place in a group: each one starts a little after the one before. */
+@utility animate-rise {
+  animation: rise 450ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 60ms) backwards;
+}
+
+@utility animate-pop {
+  animation: pop 400ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 60ms) backwards;
+}
+
+@utility animate-draw {
+  animation: draw 350ms ease-out calc(var(--i, 0) * 60ms) backwards;
+}
+
+@utility animate-bar {
+  animation: bar 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 80ms) backwards;
+}
+
+/* A calendar leaf that falls into place from its top edge. */
+@utility animate-leaf {
+  transform-origin: top;
+  animation: leaf 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes bar {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes leaf {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(-85deg);
+  }
+}
+
 @layer base {
   .on-panel :focus-visible {
     outline-color: #ffffff;
@@ -150,6 +207,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
